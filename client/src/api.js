@@ -12,10 +12,14 @@ async function request(path, options = {}) {
 
 export const api = {
   health: () => request('/api/health'),
-  createWorkspace: (pin) =>
+  createWorkspace: (pin, demo = false) =>
     request('/api/workspace/create', {
       method: 'POST',
-      body: JSON.stringify(pin ? { pin } : {}),
+      body: JSON.stringify({ ...(pin ? { pin } : {}), demo }),
+    }),
+  clearWorkspace: (pin) =>
+    request(`/api/workspace/${encodeURIComponent(pin)}/clear`, {
+      method: 'POST',
     }),
   connectByPin: (pin) =>
     request('/api/workspace/connect', {

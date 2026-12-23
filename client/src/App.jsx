@@ -217,7 +217,11 @@ export default function App() {
     const data = await api.createWorkspace();
     localStorage.setItem(PIN_STORAGE_KEY, data.workspace.pin);
     setWorkspace(data.workspace);
-    setSyncLabel(`New board · PIN ${data.workspace.pin}`);
+    setSyncLabel(`New empty board · PIN ${data.workspace.pin}`);
+  }
+
+  async function handleClearBoard() {
+    await runSyncAction(() => api.clearWorkspace(workspace.pin));
   }
 
   // Sticky note handlers
@@ -702,6 +706,41 @@ export default function App() {
                     onMeasure={handleMeasure}
                   />
                 ))}
+
+                {(workspace.notes || []).length === 0 &&
+                  (workspace.trackers || []).length === 0 && (
+                    <div className="empty-board-card">
+                      <h3>Your StickySync Board is Ready</h3>
+                      <p>
+                        Start clean by adding your own sticky notes or daily site trackers—or
+                        enter an existing PIN to load your synced data from another device.
+                      </p>
+                      <div className="empty-board-actions">
+                        <button
+                          type="button"
+                          className="primary-action"
+                          style={{ width: 'auto', padding: '9px 14px' }}
+                          onClick={() => handleAddNote('yellow')}
+                        >
+                          + Add Sticky Note
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-action"
+                          onClick={() => setShowAddTracker(true)}
+                        >
+                          + Add Site Tracker
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-action"
+                          onClick={() => setPinModalTab('enter')}
+                        >
+                          Connect via PIN
+                        </button>
+                      </div>
+                    </div>
+                  )}
               </div>
             </main>
 
@@ -789,6 +828,7 @@ export default function App() {
           onConnectPin={handleConnectPin}
           onChangePin={handleChangePin}
           onCreateNew={handleCreateNewWorkspace}
+          onClearBoard={handleClearBoard}
         />
       )}
 

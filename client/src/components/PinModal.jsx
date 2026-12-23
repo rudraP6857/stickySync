@@ -7,6 +7,7 @@ export default function PinModal({
   onConnectPin,
   onChangePin,
   onCreateNew,
+  onClearBoard,
 }) {
   const [tab, setTab] = useState(initialTab);
   const [connectInput, setConnectInput] = useState('');
@@ -47,6 +48,22 @@ export default function PinModal({
     setBusy(true);
     try {
       await onCreateNew();
+      onClose();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleClear() {
+    if (!window.confirm('Clear all notes, arrows, and trackers on this board? (Your PIN stays the same.)')) {
+      return;
+    }
+    setError('');
+    setBusy(true);
+    try {
+      await onClearBoard();
       onClose();
     } catch (err) {
       setError(err.message);
@@ -119,7 +136,7 @@ export default function PinModal({
               </div>
             </div>
 
-            <form onSubmit={handleChangePin}>
+            <form onSubmit={handleChangePin} style={{ marginBottom: 14 }}>
               <label className="field-label">Customize PIN (4–6 digits, e.g. 1023)</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input
@@ -140,6 +157,16 @@ export default function PinModal({
                 </button>
               </div>
             </form>
+
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={handleClear}
+              disabled={busy}
+              style={{ width: '100%', color: '#b91c1c', borderColor: '#fecaca', background: '#fff1f2' }}
+            >
+              Clear Current Board (Start Empty)
+            </button>
           </div>
         )}
 

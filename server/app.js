@@ -28,7 +28,7 @@ app.post('/api/workspace/create', async (req, res) => {
     if (requestedPin && !/^\d{4,6}$/.test(requestedPin)) {
       return res.status(400).json({ error: 'PIN must be 4 to 6 digits.' });
     }
-    const workspace = await createWorkspace(requestedPin || undefined, Boolean(req.body?.demo));
+    const workspace = await createWorkspace(requestedPin || undefined);
     res.status(201).json({ workspace, dbMode: getDbMode() });
   } catch (err) {
     res.status(err.statusCode || 500).json({ error: err.message || 'Failed to create workspace' });

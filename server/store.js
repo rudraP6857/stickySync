@@ -66,14 +66,6 @@ function writeLocalAll(data) {
   fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(data, null, 2), 'utf8');
 }
 
-function getTodayKey() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 function buildEmptyWorkspace(pin) {
   return {
     pin,
@@ -82,150 +74,6 @@ function buildEmptyWorkspace(pin) {
     arrows: [],
     trackers: [],
     dailyLogs: {},
-    updatedAt: new Date().toISOString(),
-  };
-}
-
-function buildStarterWorkspace(pin) {
-  const today = getTodayKey();
-  return {
-    pin,
-    title: 'My StickySync Board',
-    notes: [
-      {
-        id: 'note-1',
-        title: 'Morning Coding Routine',
-        body: 'Finish LeetCode POTD on both Ac1 and Ac2 before 11 AM so the streak stays safe across all devices.',
-        color: 'yellow',
-        tag: 'Daily Rule',
-        x: 84,
-        y: 80,
-        rotation: -1.2,
-        updatedAt: new Date().toISOString(),
-      },
-      {
-        id: 'note-2',
-        title: 'Multi-Device PIN Sync',
-        body: `Open this site on mobile and enter PIN ${pin} to connect and toggle Done / Not Done anytime.`,
-        color: 'mint',
-        tag: 'Sync Tip',
-        x: 96,
-        y: 370,
-        rotation: 1.1,
-        updatedAt: new Date().toISOString(),
-      },
-      {
-        id: 'note-3',
-        title: 'Weak Topics List',
-        body: '1. Monotonic Stack\n2. DP on Trees\n3. Dijkstra Variations\nPick 1 from GFG if POTD is easy.',
-        color: 'lav',
-        tag: 'DSA Focus',
-        x: 880,
-        y: 84,
-        rotation: 1.2,
-        updatedAt: new Date().toISOString(),
-      },
-      {
-        id: 'note-4',
-        title: 'Contest Reminder',
-        body: 'Check Codeforces & GitHub daily commit before wrapping up tonight.',
-        color: 'rose',
-        tag: 'Reminder',
-        x: 892,
-        y: 380,
-        rotation: -1.0,
-        updatedAt: new Date().toISOString(),
-      },
-    ],
-    arrows: [
-      {
-        id: 'arr-1',
-        fromId: 'note-1',
-        toId: 'tracker-lc',
-        label: 'Do POTD first',
-        style: 'curve',
-        colorKey: 'indigo',
-        animated: false,
-      },
-      {
-        id: 'arr-2',
-        fromId: 'tracker-lc',
-        toId: 'note-3',
-        label: 'Revise topics',
-        style: 'curve',
-        colorKey: 'amber',
-        animated: true,
-      },
-      {
-        id: 'arr-3',
-        fromId: 'note-2',
-        toId: 'tracker-gfg',
-        label: 'Evening habit',
-        style: 'curve',
-        colorKey: 'emerald',
-        animated: false,
-      },
-      {
-        id: 'arr-4',
-        fromId: 'tracker-cf',
-        toId: 'note-4',
-        label: 'Daily check',
-        style: 'curve',
-        colorKey: 'rose',
-        animated: true,
-      },
-    ],
-    trackers: [
-      {
-        id: 'tracker-lc',
-        siteName: 'LeetCode',
-        shortCode: 'LC',
-        badgeColor: 'amber',
-        taskTitle: 'Daily Task · POTD Today',
-        x: 440,
-        y: 78,
-        accounts: [
-          { id: 'acc-lc-1', label: 'Account 1 (Primary)', handle: '@dev_main' },
-          { id: 'acc-lc-2', label: 'Account 2 (Alt)', handle: '@practice_ac2' },
-        ],
-      },
-      {
-        id: 'tracker-gfg',
-        siteName: 'GeeksforGeeks',
-        shortCode: 'GFG',
-        badgeColor: 'green',
-        taskTitle: 'Daily Task · POTD Today',
-        x: 440,
-        y: 298,
-        accounts: [
-          { id: 'acc-gfg-1', label: 'Account 1', handle: '@gfg_user1' },
-          { id: 'acc-gfg-2', label: 'Account 2', handle: '@gfg_user2' },
-        ],
-      },
-      {
-        id: 'tracker-cf',
-        siteName: 'Codeforces & GitHub',
-        shortCode: 'CF',
-        badgeColor: 'blue',
-        taskTitle: 'Daily Commitment',
-        x: 440,
-        y: 516,
-        accounts: [
-          { id: 'acc-gh-1', label: 'GitHub · Daily Commit', handle: 'Personal Repo' },
-          { id: 'acc-cf-1', label: 'Codeforces · 1 Problem', handle: '@cf_handle_1' },
-        ],
-      },
-    ],
-    dailyLogs: {
-      [today]: {
-        'acc-lc-1': true,
-        'acc-lc-2': false,
-        'acc-gfg-1': true,
-        'acc-gfg-2': false,
-        'acc-gh-1': true,
-        'acc-cf-1': false,
-      },
-    },
     updatedAt: new Date().toISOString(),
   };
 }
@@ -264,7 +112,7 @@ async function generateUniquePin() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-async function createWorkspace(requestedPin, useDemo = false) {
+async function createWorkspace(requestedPin) {
   let pin = requestedPin ? String(requestedPin).trim() : '';
   if (pin) {
     const existing = await findWorkspaceByPin(pin);
@@ -277,7 +125,7 @@ async function createWorkspace(requestedPin, useDemo = false) {
     pin = await generateUniquePin();
   }
 
-  const starter = useDemo ? buildStarterWorkspace(pin) : buildEmptyWorkspace(pin);
+  const starter = buildEmptyWorkspace(pin);
 
   if (getDbMode() === 'mongodb') {
     await connectMongo();

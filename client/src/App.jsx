@@ -480,6 +480,28 @@ export default function App() {
         </div>
 
         <div className="topbar-right">
+          {((workspace.notes && workspace.notes.length > 0) ||
+            (workspace.trackers && workspace.trackers.length > 0)) && (
+            <button
+              type="button"
+              className="secondary-action"
+              style={{
+                padding: '6px 10px',
+                fontSize: 12,
+                color: '#b91c1c',
+                borderColor: '#fecaca',
+                background: '#fff1f2',
+              }}
+              title="Clear all notes, arrows, and trackers"
+              onClick={() => {
+                if (window.confirm('Clear all notes, arrows, and trackers from this board?')) {
+                  handleClearBoard();
+                }
+              }}
+            >
+              Clear
+            </button>
+          )}
           <button
             type="button"
             className="pin-pill"

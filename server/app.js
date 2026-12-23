@@ -28,10 +28,27 @@ app.post('/api/workspace/create', async (req, res) => {
     if (requestedPin && !/^\d{4,6}$/.test(requestedPin)) {
       return res.status(400).json({ error: 'PIN must be 4 to 6 digits.' });
     }
-    const workspace = await createWorkspace(requestedPin || undefined);
+    const workspace = await createWorkspace(requestedPin || undefined, Boolean(req.body?.demo));
     res.status(201).json({ workspace, dbMode: getDbMode() });
   } catch (err) {
     res.status(err.statusCode || 500).json({ error: err.message || 'Failed to create workspace' });
+  }
+});
+
+// Clear all notes, arrows, and trackers in the current workspace while keeping its PIN
+app.post('/api/workspace/:pin/clear', async (req, res) => {
+  try {
+    const updated = await saveWorkspace(req.params.pin, (ws) => {
+      ws.notes = [];
+      ws.arrows = [];
+      ws.trackers = [];
+      ws.dailyLogs = {};
+      return ws;
+    });
+    if (!updated) return res.status(404).json({ error: 'Workspace not found' });
+    res.json({ workspace: updated });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to clear workspace' });
   }
 });
 

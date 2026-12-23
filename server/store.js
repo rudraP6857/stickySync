@@ -74,6 +74,18 @@ function getTodayKey() {
   return `${y}-${m}-${d}`;
 }
 
+function buildEmptyWorkspace(pin) {
+  return {
+    pin,
+    title: 'My StickySync Board',
+    notes: [],
+    arrows: [],
+    trackers: [],
+    dailyLogs: {},
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 function buildStarterWorkspace(pin) {
   const today = getTodayKey();
   return {
@@ -252,7 +264,7 @@ async function generateUniquePin() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-async function createWorkspace(requestedPin) {
+async function createWorkspace(requestedPin, useDemo = false) {
   let pin = requestedPin ? String(requestedPin).trim() : '';
   if (pin) {
     const existing = await findWorkspaceByPin(pin);
@@ -265,7 +277,7 @@ async function createWorkspace(requestedPin) {
     pin = await generateUniquePin();
   }
 
-  const starter = buildStarterWorkspace(pin);
+  const starter = useDemo ? buildStarterWorkspace(pin) : buildEmptyWorkspace(pin);
 
   if (getDbMode() === 'mongodb') {
     await connectMongo();

@@ -30,7 +30,7 @@ export default function App() {
   const [zoom, setZoom] = useState(1);
 
   // Stylish cursor follower
-  const [showCursorTag, setShowCursorTag] = useState(true);
+  const [showCursorTag, setShowCursorTag] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: -200, y: -200, visible: false });
 
   // Connect arrow mode

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { api } from '../api';
 
 export default function PinModal({
   currentPin,
@@ -12,6 +13,10 @@ export default function PinModal({
   const [tab, setTab] = useState(initialTab);
   const [connectInput, setConnectInput] = useState('');
   const [customPinInput, setCustomPinInput] = useState(currentPin || '');
+  const [backupPinInput, setBackupPinInput] = useState(
+    () => localStorage.getItem('stickysync_backup_pin') || '9876'
+  );
+  const [backupSuccess, setBackupSuccess] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -72,6 +77,23 @@ export default function PinModal({
     }
   }
 
+  async function handleBackup(e) {
+    e.preventDefault();
+    setError('');
+    setBackupSuccess('');
+    const targetPin = backupPinInput.trim();
+    setBusy(true);
+    try {
+      await api.backupWorkspace(currentPin, targetPin);
+      localStorage.setItem('stickysync_backup_pin', targetPin);
+      setBackupSuccess(`Backed up all notes & tasks to PIN ${targetPin}!`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div
       className="modal-backdrop"
@@ -121,6 +143,22 @@ export default function PinModal({
         </div>
 
         {error && <div className="error-banner">{error}</div>}
+        {backupSuccess && (
+          <div
+            style={{
+              background: '#f0fdf4',
+              border: '1px solid #bbf7d0',
+              color: '#166534',
+              padding: '8px 10px',
+              borderRadius: 9,
+              fontSize: 12,
+              marginBottom: 12,
+              fontWeight: 600,
+            }}
+          >
+            {backupSuccess}
+          </div>
+        )}
 
         {tab === 'share' && (
           <div>
@@ -165,6 +203,32 @@ export default function PinModal({
               disabled={busy}
               style={{ width: '100%', color: '#b91c1c', borderColor: '#fecaca', background: '#fff1f2' }}
             >
+                        <form onSubmit={handleBackup} style={{ marginBottom: 14 }}>
+              <label className="field-label">Backup Snapshot to Another PIN (e.g. 9876)</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  className="text-input"
+                  style={{ marginBottom: 0, letterSpacing: '0.18em', fontWeight: 700 }}
+                  maxLength={6}
+                  value={backupPinInput}
+                  onChange={(e) => setBackupPinInput(e.target.value.replace(/\D/g, ''))}
+                  placeholder="9876"
+                />
+                <button
+                  type="submit"
+                  className="secondary-action"
+                  disabled={busy}
+                  style={{
+                    whiteSpace: 'nowrap',
+                    background: '#eef2ff',
+                    color: '#4338ca',
+                    borderColor: '#c7d2fe',
+                  }}
+                >
+                  {busy ? 'Backing up...' : 'Backup Now'}
+                </button>
+              </div>
+            </form>
               Clear Current Board (Start Empty)
             </button>
           </div>

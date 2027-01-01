@@ -52,6 +52,44 @@ app.post('/api/workspace/:pin/clear', async (req, res) => {
   }
 });
 
+
+// Copy all data from current PIN (e.g. 1234) into backup PIN (e.g. 9876)
+app.post('/api/workspace/:pin/backup', async (req, res) => {
+  try {
+    const sourcePin = String(req.params.pin || '').trim();
+    const backupPin = String(req.body?.backupPin || '').trim();
+
+    if (!/^\d{4,6}$/.test(backupPin)) {
+      return res.status(400).json({ error: 'Backup PIN must be 4 to 6 digits.' });
+    }
+    if (sourcePin === backupPin) {
+      return res.status(400).json({ error: 'Backup PIN must be different from your active PIN.' });
+    }
+
+    const source = await findWorkspaceByPin(sourcePin);
+    if (!source) return res.status(404).json({ error: 'Source workspace not found.' });
+
+    // Create backup workspace if it doesn't exist yet
+    const existingBackup = await findWorkspaceByPin(backupPin);
+    if (!existingBackup) {
+      await createWorkspace(backupPin);
+    }
+
+    const saved = await saveWorkspace(backupPin, (ws) => {
+      ws.notes = JSON.parse(JSON.stringify(source.notes || []));
+      ws.arrows = JSON.parse(JSON.stringify(source.arrows || []));
+      ws.trackers = JSON.parse(JSON.stringify(source.trackers || []));
+      ws.dailyLogs = JSON.parse(JSON.stringify(source.dailyLogs || {}));
+      return ws;
+    });
+
+    res.json({ ok: true, backupPin: saved.pin });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Backup failed' });
+  }
+});
+
+
 // Connect a device using an existing PIN (e.g. "1023")
 app.post('/api/workspace/connect', async (req, res) => {
   try {

@@ -96,4 +96,10 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ date, accountId, done }),
     }),
+
+  backupWorkspace: (pin, backupPin) =>
+    request(`/api/workspace/${encodeURIComponent(pin)}/backup`, {
+      method: 'POST',
+      body: JSON.stringify({ backupPin }),
+    }),
 };

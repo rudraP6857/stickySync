@@ -195,15 +195,7 @@ export default function PinModal({
                 </button>
               </div>
             </form>
-
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={handleClear}
-              disabled={busy}
-              style={{ width: '100%', color: '#b91c1c', borderColor: '#fecaca', background: '#fff1f2' }}
-            >
-                        <form onSubmit={handleBackup} style={{ marginBottom: 14 }}>
+            <form onSubmit={handleBackup} style={{ marginBottom: 14 }}>
               <label className="field-label">Backup Snapshot to Another PIN (e.g. 9876)</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input
@@ -225,10 +217,17 @@ export default function PinModal({
                     borderColor: '#c7d2fe',
                   }}
                 >
-                  {busy ? 'Backing up...' : 'Backup Now'}
+                {busy ? 'Backing up...' : 'Backup Now'}
                 </button>
               </div>
             </form>
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={handleClear}
+              disabled={busy}
+              style={{ width: '100%', color: '#b91c1c', borderColor: '#fecaca', background: '#fff1f2' }}
+            >
               Clear Current Board (Start Empty)
             </button>
           </div>

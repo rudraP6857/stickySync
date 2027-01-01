@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 
 export default function TrackerCard({
   tracker,
@@ -11,6 +11,7 @@ export default function TrackerCard({
   onDragMove,
   onDragEnd,
   onToggleAccount,
+  onToggleBulk,
   onAddAccount,
   onDeleteAccount,
   onDeleteTracker,
@@ -18,7 +19,7 @@ export default function TrackerCard({
 }) {
   const cardRef = useRef(null);
   const draggingRef = useRef(false);
-  const [newAccLabel, setNewAccLabel] = useState('');
+  const [newAccLabel, setNewAccLabel] = useState("");
   const [showAddAcc, setShowAddAcc] = useState(false);
 
   const accounts = tracker.accounts || [];
@@ -42,7 +43,7 @@ export default function TrackerCard({
       return;
     }
 
-    if (e.target.closest('button') || e.target.tagName === 'INPUT') {
+    if (e.target.closest("button") || e.target.tagName === "INPUT") {
       return;
     }
 
@@ -63,23 +64,23 @@ export default function TrackerCard({
     function onUp(ev) {
       if (!draggingRef.current) return;
       draggingRef.current = false;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
       const nx = Math.max(12, Math.round(origX + (ev.clientX - startX) / zoom));
       const ny = Math.max(12, Math.round(origY + (ev.clientY - startY) / zoom));
       onDragEnd(tracker.id, nx, ny);
     }
 
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   }
 
   function handleAddAccountSubmit(e) {
     e.preventDefault();
     const clean = newAccLabel.trim();
     if (!clean) return;
-    onAddAccount(tracker.id, { label: clean, handle: '' });
-    setNewAccLabel('');
+    onAddAccount(tracker.id, { label: clean, handle: "" });
+    setNewAccLabel("");
     setShowAddAcc(false);
   }
 
@@ -87,26 +88,48 @@ export default function TrackerCard({
     <div
       ref={cardRef}
       onPointerDown={handlePointerDown}
-      className={`tracker-card ${isSelectedSource ? 'node-connect-selected' : ''} ${
-        connectMode && !isSelectedSource ? 'node-connect-target' : ''
+      className={`tracker-card ${isSelectedSource ? "node-connect-selected" : ""} ${
+        connectMode && !isSelectedSource ? "node-connect-target" : ""
       }`}
-      style={isStatic ? undefined : { left: `${tracker.x}px`, top: `${tracker.y}px` }}
+      style={
+        isStatic ? undefined : { left: `${tracker.x}px`, top: `${tracker.y}px` }
+      }
     >
       <div className="tracker-head">
         <div className="site-info">
-          <div className={`site-badge badge-${tracker.badgeColor || 'amber'}`}>
+          <div className={`site-badge badge-${tracker.badgeColor || "amber"}`}>
             {tracker.shortCode || tracker.siteName.slice(0, 2).toUpperCase()}
           </div>
           <div>
             <div className="site-name">{tracker.siteName}</div>
-            <div className="site-task">{tracker.taskTitle || 'Daily Task'}</div>
+            <div className="site-task">{tracker.taskTitle || "Daily Task"}</div>
           </div>
         </div>
 
         <div className="tracker-head-right">
-          <span className={`tracker-count ${allDone ? 'all-done' : ''}`}>
+          {accounts.length > 0 && onToggleBulk && (
+            <button
+              type="button"
+              className={`bulk-site-btn ${allDone ? "is-all-done" : ""}`}
+              title={
+                allDone
+                  ? `Mark all ${tracker.siteName} accounts Not Done`
+                  : `Mark all ${tracker.siteName} accounts Done`
+              }
+              onClick={() =>
+                onToggleBulk(
+                  accounts.map((a) => a.id),
+                  !allDone,
+                )
+              }
+            >
+              {allDone ? "↺ Reset" : "✓ All Done"}
+            </button>
+          )}
+          <span className={`tracker-count ${allDone ? "all-done" : ""}`}>
             {doneCount} / {accounts.length}
           </span>
+
           <button
             type="button"
             className="mini-del-btn"
@@ -130,19 +153,24 @@ export default function TrackerCard({
         {accounts.map((acc) => {
           const isDone = Boolean(dailyMap?.[acc.id]);
           return (
-            <div key={acc.id} className={`account-row ${isDone ? 'is-done' : ''}`}>
+            <div
+              key={acc.id}
+              className={`account-row ${isDone ? "is-done" : ""}`}
+            >
               <div className="acc-meta">
                 <span className="acc-name">{acc.label}</span>
-                {acc.handle ? <span className="acc-handle">{acc.handle}</span> : null}
+                {acc.handle ? (
+                  <span className="acc-handle">{acc.handle}</span>
+                ) : null}
               </div>
 
               <div className="acc-actions">
                 <button
                   type="button"
-                  className={`status-btn ${isDone ? 'done' : 'not-done'}`}
+                  className={`status-btn ${isDone ? "done" : "not-done"}`}
                   onClick={() => onToggleAccount(acc.id, !isDone)}
                 >
-                  {isDone ? '✓ Done' : '○ Not Done'}
+                  {isDone ? "✓ Done" : "○ Not Done"}
                 </button>
                 {accounts.length > 1 && (
                   <button

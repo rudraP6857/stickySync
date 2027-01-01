@@ -415,4 +415,33 @@ app.patch('/api/workspace/:pin/toggle', async (req, res) => {
   }
 });
 
+// Toggle Done / Not Done for multiple accounts at once (per-platform or all platforms)
+app.patch('/api/workspace/:pin/toggle-bulk', async (req, res) => {
+  try {
+    const { date, accountIds, done } = req.body || {};
+    if (!date || !Array.isArray(accountIds) || typeof done !== 'boolean') {
+      return res
+        .status(400)
+        .json({ error: 'date, accountIds array, and boolean done are required.' });
+    }
+    const updated = await saveWorkspace(req.params.pin, (ws) => {
+      if (!ws.dailyLogs || typeof ws.dailyLogs !== 'object') {
+        ws.dailyLogs = {};
+      }
+      if (!ws.dailyLogs[date] || typeof ws.dailyLogs[date] !== 'object') {
+        ws.dailyLogs[date] = {};
+      }
+      accountIds.forEach((id) => {
+        if (id) ws.dailyLogs[date][id] = done;
+      });
+      return ws;
+    });
+    if (!updated) return res.status(404).json({ error: 'Workspace not found' });
+    res.json({ workspace: updated });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
 module.exports = app;

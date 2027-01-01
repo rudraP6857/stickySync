@@ -322,6 +322,35 @@ export default function App() {
     await runSyncAction(() => api.toggleDailyTask(workspace.pin, selectedDate, accountId, done));
   }
 
+  async function handleToggleBulk(accountIds, done) {
+    if (!accountIds || accountIds.length === 0) return;
+    setWorkspace((prev) => {
+      const nextDay = { ...((prev.dailyLogs && prev.dailyLogs[selectedDate]) || {}) };
+      accountIds.forEach((id) => {
+        nextDay[id] = done;
+      });
+      return {
+        ...prev,
+        dailyLogs: {
+          ...(prev.dailyLogs || {}),
+          [selectedDate]: nextDay,
+        },
+      };
+    });
+    await runSyncAction(() =>
+      api.toggleDailyTasksBulk(workspace.pin, selectedDate, accountIds, done)
+    );
+  }
+
+  async function handleToggleAllPlatforms() {
+    const allIds = (workspace?.trackers || []).flatMap((t) =>
+      (t.accounts || []).map((a) => a.id)
+    );
+    if (allIds.length === 0) return;
+    const targetDone = progress.done < progress.total;
+    await handleToggleBulk(allIds, targetDone);
+  }
+
   async function handleAddTracker(payload) {
     const offset = (workspace.trackers.length % 4) * 32;
     await runSyncAction(() =>
@@ -476,6 +505,22 @@ export default function App() {
                 ? `🎉 ${progress.done} / ${progress.total} All Done!`
                 : `${progress.done} / ${progress.total} Done`}
             </span>
+            {progress.total > 0 && (
+              <button
+                type="button"
+                className={`bulk-global-btn ${
+                  progress.done === progress.total ? 'is-all-done' : ''
+                }`}
+                onClick={handleToggleAllPlatforms}
+                title={
+                  progress.done === progress.total
+                    ? 'Reset all platforms to Not Done'
+                    : 'Mark ALL platforms Done in 1 click'
+                }
+              >
+                {progress.done === progress.total ? '↺ Reset All' : '✓ All Done'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -722,6 +767,7 @@ export default function App() {
                     onDragMove={handleTrackerDragMove}
                     onDragEnd={handleTrackerDragEnd}
                     onToggleAccount={handleToggleAccount}
+                    onToggleBulk={handleToggleBulk}
                     onAddAccount={handleAddAccount}
                     onDeleteAccount={handleDeleteAccount}
                     onDeleteTracker={handleDeleteTracker}
@@ -814,14 +860,30 @@ export default function App() {
                   device.
                 </p>
               </div>
-              <button
-                type="button"
-                className="primary-action"
-                style={{ width: 'auto', padding: '9px 16px' }}
-                onClick={() => setShowAddTracker(true)}
-              >
-                + Add Site / Account
-              </button>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                {progress.total > 0 && (
+                  <button
+                    type="button"
+                    className={`bulk-global-btn ${
+                      progress.done === progress.total ? 'is-all-done' : ''
+                    }`}
+                    style={{ padding: '9px 14px', fontSize: 13 }}
+                    onClick={handleToggleAllPlatforms}
+                  >
+                    {progress.done === progress.total
+                      ? '↺ Mark All Not Done'
+                      : '✓ Mark All Platforms Done'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="primary-action"
+                  style={{ width: 'auto', padding: '9px 16px' }}
+                  onClick={() => setShowAddTracker(true)}
+                >
+                  + Add Site / Account
+                </button>
+              </div>
             </div>
 
             <div className="grid-cards">
@@ -832,6 +894,7 @@ export default function App() {
                   dailyMap={dailyMap}
                   isStatic
                   onToggleAccount={handleToggleAccount}
+                  onToggleBulk={handleToggleBulk}
                   onAddAccount={handleAddAccount}
                   onDeleteAccount={handleDeleteAccount}
                   onDeleteTracker={handleDeleteTracker}

@@ -96,6 +96,12 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ date, accountId, done }),
     }),
+    
+  toggleDailyTasksBulk: (pin, date, accountIds, done) =>
+    request(`/api/workspace/${encodeURIComponent(pin)}/toggle-bulk`, {
+      method: 'PATCH',
+      body: JSON.stringify({ date, accountIds, done }),
+    }),
 
   backupWorkspace: (pin, backupPin) =>
     request(`/api/workspace/${encodeURIComponent(pin)}/backup`, {

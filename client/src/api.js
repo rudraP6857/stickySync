@@ -91,21 +91,35 @@ export const api = {
       { method: 'DELETE' }
     ),
 
-  toggleDailyTask: (pin, date, accountId, done) =>
+  toggleDailyTask: (pin, date, accountId, statusOrDone) =>
     request(`/api/workspace/${encodeURIComponent(pin)}/toggle`, {
       method: 'PATCH',
-      body: JSON.stringify({ date, accountId, done }),
-    }),
-    
-  toggleDailyTasksBulk: (pin, date, accountIds, done) =>
-    request(`/api/workspace/${encodeURIComponent(pin)}/toggle-bulk`, {
-      method: 'PATCH',
-      body: JSON.stringify({ date, accountIds, done }),
+      body: JSON.stringify(
+        typeof statusOrDone === 'string'
+          ? { date, accountId, status: statusOrDone }
+          : { date, accountId, done: statusOrDone }
+      ),
     }),
 
-  backupWorkspace: (pin, backupPin) =>
+  toggleDailyTasksBulk: (pin, date, accountIds, statusOrDone) =>
+    request(`/api/workspace/${encodeURIComponent(pin)}/toggle-bulk`, {
+      method: 'PATCH',
+      body: JSON.stringify(
+        typeof statusOrDone === 'string'
+          ? { date, accountIds, status: statusOrDone }
+          : { date, accountIds, done: statusOrDone }
+      ),
+    }),
+
+  backupWorkspace: (pin, backupPin, safeMode = false) =>
     request(`/api/workspace/${encodeURIComponent(pin)}/backup`, {
       method: 'POST',
-      body: JSON.stringify({ backupPin }),
+      body: JSON.stringify({ backupPin, safeMode }),
+    }),
+
+  restoreSnapshot: (pin, snapshot) =>
+    request(`/api/workspace/${encodeURIComponent(pin)}/snapshot`, {
+      method: 'PUT',
+      body: JSON.stringify(snapshot),
     }),
 };

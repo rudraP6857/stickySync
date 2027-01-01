@@ -4,6 +4,9 @@ import { api } from '../api';
 export default function PinModal({
   currentPin,
   initialTab = 'share',
+  autoBackupPin = '',
+  autoBackupEnabled = false,
+  onSetAutoBackup,
   onClose,
   onConnectPin,
   onChangePin,
@@ -14,7 +17,7 @@ export default function PinModal({
   const [connectInput, setConnectInput] = useState('');
   const [customPinInput, setCustomPinInput] = useState(currentPin || '');
   const [backupPinInput, setBackupPinInput] = useState(
-    () => localStorage.getItem('stickysync_backup_pin') || '9876'
+    () => autoBackupPin || localStorage.getItem('stickysync_backup_pin') || '9876'
   );
   const [backupSuccess, setBackupSuccess] = useState('');
   const [error, setError] = useState('');
@@ -23,6 +26,7 @@ export default function PinModal({
   async function handleConnect(e) {
     e.preventDefault();
     setError('');
+    setBackupSuccess('');
     setBusy(true);
     try {
       await onConnectPin(connectInput.trim());
@@ -37,6 +41,7 @@ export default function PinModal({
   async function handleChangePin(e) {
     e.preventDefault();
     setError('');
+    setBackupSuccess('');
     setBusy(true);
     try {
       await onChangePin(customPinInput.trim());
@@ -50,6 +55,7 @@ export default function PinModal({
 
   async function handleCreateFresh() {
     setError('');
+    setBackupSuccess('');
     setBusy(true);
     try {
       await onCreateNew();
@@ -62,10 +68,15 @@ export default function PinModal({
   }
 
   async function handleClear() {
-    if (!window.confirm('Clear all notes, arrows, and trackers on this board? (Your PIN stays the same.)')) {
+    if (
+      !window.confirm(
+        'Clear all notes, arrows, and trackers on this board? (Your PIN stays the same, and you can press Ctrl+Z to undo.)'
+      )
+    ) {
       return;
     }
     setError('');
+    setBackupSuccess('');
     setBusy(true);
     try {
       await onClearBoard();
@@ -77,16 +88,50 @@ export default function PinModal({
     }
   }
 
-  async function handleBackup(e) {
+  async function handleBackupNow(e) {
     e.preventDefault();
     setError('');
     setBackupSuccess('');
     const targetPin = backupPinInput.trim();
     setBusy(true);
     try {
-      await api.backupWorkspace(currentPin, targetPin);
+      await api.backupWorkspace(currentPin, targetPin, false);
       localStorage.setItem('stickysync_backup_pin', targetPin);
       setBackupSuccess(`Backed up all notes & tasks to PIN ${targetPin}!`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleAutoBackup() {
+    setError('');
+    setBackupSuccess('');
+    if (autoBackupEnabled) {
+      onSetAutoBackup('', false);
+      setBackupSuccess('Auto-Backup stopped.');
+      return;
+    }
+
+    const targetPin = backupPinInput.trim();
+    if (!/^\d{4,6}$/.test(targetPin)) {
+      setError('Backup PIN must be 4 to 6 digits.');
+      return;
+    }
+    if (targetPin === currentPin) {
+      setError('Backup PIN must be different from your active PIN.');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      // Initial Safe Mode backup + enable ongoing auto-backup until stopped
+      await api.backupWorkspace(currentPin, targetPin, true);
+      onSetAutoBackup(targetPin, true);
+      setBackupSuccess(
+        `Auto-Backup (Safe Mode) active! Changes will auto-save to PIN ${targetPin} until you stop it.`
+      );
     } catch (err) {
       setError(err.message);
     } finally {
@@ -103,22 +148,23 @@ export default function PinModal({
     >
       <div className="modal-card">
         <div className="modal-head">
-          <h2>Connect Devices with PIN</h2>
+          <h2>Workspace PIN &amp; Backup</h2>
           <button type="button" className="close-x" onClick={onClose}>
             ✕
           </button>
         </div>
 
-        <div className="pin-tabs">
+        <div className="pin-tabs" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
           <button
             type="button"
             className={`pin-tab ${tab === 'share' ? 'active' : ''}`}
             onClick={() => {
               setTab('share');
               setError('');
+              setBackupSuccess('');
             }}
           >
-            My Device PIN
+            My PIN
           </button>
           <button
             type="button"
@@ -126,9 +172,21 @@ export default function PinModal({
             onClick={() => {
               setTab('enter');
               setError('');
+              setBackupSuccess('');
             }}
           >
-            Enter PIN
+            Connect
+          </button>
+          <button
+            type="button"
+            className={`pin-tab ${tab === 'backup' ? 'active' : ''}`}
+            onClick={() => {
+              setTab('backup');
+              setError('');
+              setBackupSuccess('');
+            }}
+          >
+            Backup
           </button>
           <button
             type="button"
@@ -136,46 +194,29 @@ export default function PinModal({
             onClick={() => {
               setTab('new');
               setError('');
+              setBackupSuccess('');
             }}
           >
-            New Board
+            Reset
           </button>
         </div>
 
         {error && <div className="error-banner">{error}</div>}
-        {backupSuccess && (
-          <div
-            style={{
-              background: '#f0fdf4',
-              border: '1px solid #bbf7d0',
-              color: '#166534',
-              padding: '8px 10px',
-              borderRadius: 9,
-              fontSize: 12,
-              marginBottom: 12,
-              fontWeight: 600,
-            }}
-          >
-            {backupSuccess}
-          </div>
-        )}
+        {backupSuccess && <div className="success-banner">{backupSuccess}</div>}
 
         {tab === 'share' && (
           <div>
             <div className="pin-display-box">
-              <div style={{ fontSize: 12, color: '#4338ca', fontWeight: 700 }}>
-                Your Active Sync PIN
-              </div>
+              <div className="pin-label-accent">Your Active Sync PIN</div>
               <div className="big-pin">{currentPin}</div>
-              <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.45 }}>
-                Open this app on your mobile or another browser, click{' '}
-                <strong>Connect Device</strong>, and enter <strong>{currentPin}</strong> to sync
-                your exact sticky notes &amp; daily trackers.
+              <div className="modal-desc" style={{ marginBottom: 0 }}>
+                Open this app on your mobile, click <strong>Connect Device</strong>, and enter{' '}
+                <strong>{currentPin}</strong> to sync your sticky notes &amp; daily trackers.
               </div>
             </div>
 
-            <form onSubmit={handleChangePin} style={{ marginBottom: 14 }}>
-              <label className="field-label">Customize PIN (4–6 digits, e.g. 1023)</label>
+            <form onSubmit={handleChangePin}>
+              <label className="field-label">Customize PIN (4–6 digits, e.g. 1234)</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input
                   className="text-input"
@@ -183,7 +224,7 @@ export default function PinModal({
                   maxLength={6}
                   value={customPinInput}
                   onChange={(e) => setCustomPinInput(e.target.value.replace(/\D/g, ''))}
-                  placeholder="1023"
+                  placeholder="1234"
                 />
                 <button
                   type="submit"
@@ -195,54 +236,19 @@ export default function PinModal({
                 </button>
               </div>
             </form>
-            <form onSubmit={handleBackup} style={{ marginBottom: 14 }}>
-              <label className="field-label">Backup Snapshot to Another PIN (e.g. 9876)</label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input
-                  className="text-input"
-                  style={{ marginBottom: 0, letterSpacing: '0.18em', fontWeight: 700 }}
-                  maxLength={6}
-                  value={backupPinInput}
-                  onChange={(e) => setBackupPinInput(e.target.value.replace(/\D/g, ''))}
-                  placeholder="9876"
-                />
-                <button
-                  type="submit"
-                  className="secondary-action"
-                  disabled={busy}
-                  style={{
-                    whiteSpace: 'nowrap',
-                    background: '#eef2ff',
-                    color: '#4338ca',
-                    borderColor: '#c7d2fe',
-                  }}
-                >
-                {busy ? 'Backing up...' : 'Backup Now'}
-                </button>
-              </div>
-            </form>
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={handleClear}
-              disabled={busy}
-              style={{ width: '100%', color: '#b91c1c', borderColor: '#fecaca', background: '#fff1f2' }}
-            >
-              Clear Current Board (Start Empty)
-            </button>
           </div>
         )}
 
         {tab === 'enter' && (
           <form onSubmit={handleConnect}>
-            <p style={{ fontSize: 12.5, color: '#64748b', lineHeight: 1.45, marginBottom: 12 }}>
-              Enter the 4–6 digit PIN shown on your laptop (e.g. <strong>1023</strong>) to sync
-              that workspace onto this device:
+            <p className="modal-desc">
+              Enter the 4–6 digit PIN from your laptop or backup (e.g. <strong>1234</strong> or{' '}
+              <strong>9876</strong>) to load and sync that workspace:
             </p>
             <input
               className="pin-input"
               maxLength={6}
-              placeholder="1023"
+              placeholder="1234"
               value={connectInput}
               onChange={(e) => setConnectInput(e.target.value.replace(/\D/g, ''))}
               autoFocus
@@ -253,19 +259,77 @@ export default function PinModal({
           </form>
         )}
 
+        {tab === 'backup' && (
+          <div>
+            <p className="modal-desc">
+              Keep a live <strong>Safe Mode</strong> backup on a secondary PIN (e.g.{' '}
+              <strong>9876</strong>). Every note/task update automatically copies to your backup
+              PIN until you stop it—and clearing your main board never erases the backup.
+            </p>
+
+            <form onSubmit={handleBackupNow}>
+              <label className="field-label">Secondary Backup PIN (4–6 digits)</label>
+              <input
+                className="pin-input"
+                maxLength={6}
+                placeholder="9876"
+                value={backupPinInput}
+                disabled={autoBackupEnabled}
+                onChange={(e) => setBackupPinInput(e.target.value.replace(/\D/g, ''))}
+              />
+
+              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+                <button
+                  type="button"
+                  className={
+                    autoBackupEnabled ? 'secondary-action btn-danger-soft' : 'primary-action'
+                  }
+                  style={{ flex: 1, fontWeight: 700 }}
+                  onClick={handleToggleAutoBackup}
+                  disabled={busy}
+                >
+                  {autoBackupEnabled
+                    ? `⏹ Stop Auto-Backup (→ ${autoBackupPin})`
+                    : '🛡 Start Auto-Backup (Safe Mode)'}
+                </button>
+
+                <button
+                  type="submit"
+                  className="secondary-action btn-accent-soft"
+                  disabled={busy}
+                  style={{ whiteSpace: 'nowrap', fontWeight: 700 }}
+                >
+                  {busy ? '...' : 'Backup Now'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
         {tab === 'new' && (
           <div>
-            <p style={{ fontSize: 12.5, color: '#64748b', lineHeight: 1.5, marginBottom: 14 }}>
-              Want a separate private workspace with a fresh PIN? Each board is isolated for single
-              user tracking—no one else can edit your notes unless they connect with your PIN.
+            <p className="modal-desc" style={{ marginBottom: 14 }}>
+              Create a separate empty board with a new PIN, or clear all items on your current board
+              (<strong>{currentPin}</strong>).
             </p>
             <button
               type="button"
               className="primary-action"
               onClick={handleCreateFresh}
               disabled={busy}
+              style={{ marginBottom: 10 }}
             >
-              {busy ? 'Creating...' : 'Create Fresh Private Workspace'}
+              {busy ? 'Creating...' : 'Create Fresh Empty Board'}
+            </button>
+
+            <button
+              type="button"
+              className="secondary-action btn-danger-soft"
+              onClick={handleClear}
+              disabled={busy}
+              style={{ width: '100%' }}
+            >
+              Clear Current Board
             </button>
           </div>
         )}

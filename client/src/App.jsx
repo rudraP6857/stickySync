@@ -2,13 +2,92 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api';
 import ArrowLayer from './components/ArrowLayer';
 import StickyNoteCard from './components/StickyNoteCard';
-import TrackerCard from './components/TrackerCard';
+import TrackerCard, { normalizeStatus } from './components/TrackerCard';
 import PinModal from './components/PinModal';
 import AddTrackerModal from './components/AddTrackerModal';
 import EditArrowModal from './components/EditArrowModal';
 import CelebrationOverlay from './components/CelebrationOverlay';
+import ReminderModal from './components/ReminderModal';
 
 const PIN_STORAGE_KEY = 'stickysync_active_pin';
+const AUTOBACKUP_PIN_KEY = 'stickysync_autobackup_pin';
+const AUTOBACKUP_ON_KEY = 'stickysync_autobackup_enabled';
+const REMINDER_KEY = 'stickysync_reminder';
+const THEME_KEY = 'stickysync_theme';
+
+const THEME_OPTIONS = [
+  // Light Themes
+  {
+    id: 'light',
+    category: 'light',
+    icon: '☀️',
+    label: 'Original Light',
+    subtitle: 'Crisp Miro paper grid',
+    swatch: 'linear-gradient(135deg,#ffffff,#e2e8f0)',
+  },
+  {
+    id: 'sand',
+    category: 'light',
+    icon: '🏜️',
+    label: 'Warm Sand Paper',
+    subtitle: 'Cream · Terracotta · Amber',
+    swatch: 'linear-gradient(135deg,#faf5ed,#c2410c)',
+  },
+  {
+    id: 'sage',
+    category: 'light',
+    icon: '🌿',
+    label: 'Sage Mint Studio',
+    subtitle: 'Soft Sage · Deep Emerald',
+    swatch: 'linear-gradient(135deg,#f0f7f3,#047857)',
+  },
+  {
+    id: 'lavender',
+    category: 'light',
+    icon: '🌸',
+    label: 'Lavender Rose',
+    subtitle: 'Lilac Ivory · Berry Plum',
+    swatch: 'linear-gradient(135deg,#f8f4fb,#9333ea)',
+  },
+  // Dark Themes
+  {
+    id: 'pine',
+    category: 'dark',
+    icon: '🌲',
+    label: 'Forest Pine Dark',
+    subtitle: 'Solid Pine · Mint (Non-Glass)',
+    swatch: 'linear-gradient(135deg,#10211b,#10b981)',
+  },
+  {
+    id: 'sunset',
+    category: 'dark',
+    icon: '🔥',
+    label: 'Warm Sunset',
+    subtitle: 'Crimson · Coral · Gold (Glass)',
+    swatch: 'linear-gradient(135deg,#f43f5e,#f59e0b)',
+  },
+  {
+    id: 'aurora',
+    category: 'dark',
+    icon: '🪴',
+    label: 'Aurora Botanical',
+    subtitle: 'Emerald · Orchid · Gold (Glass)',
+    swatch: 'linear-gradient(135deg,#10b981,#e879f9)',
+  },
+  {
+    id: 'velvet',
+    category: 'dark',
+    icon: '✨',
+    label: 'Velvet Prism',
+    subtitle: 'Plum · Rose · Amber (Glass)',
+    swatch: 'linear-gradient(135deg,#c084fc,#fb7185)',
+  },
+];
+
+const LIGHT_THEMES = THEME_OPTIONS.filter((t) => t.category === 'light');
+const DARK_THEMES = THEME_OPTIONS.filter((t) => t.category === 'dark');
+
+const VALID_THEME_IDS = new Set(THEME_OPTIONS.map((t) => t.id));
 
 function getLocalDateKey() {
   const now = new Date();
@@ -16,6 +95,22 @@ function getLocalDateKey() {
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+function getCurrentHHMM() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+function cloneBoardState(ws) {
+  return {
+    notes: JSON.parse(JSON.stringify(ws?.notes || [])),
+    arrows: JSON.parse(JSON.stringify(ws?.arrows || [])),
+    trackers: JSON.parse(JSON.stringify(ws?.trackers || [])),
+    dailyLogs: JSON.parse(JSON.stringify(ws?.dailyLogs || {})),
+  };
 }
 
 export default function App() {
@@ -29,7 +124,7 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState(getLocalDateKey);
   const [zoom, setZoom] = useState(1);
 
-  // Stylish cursor follower
+  // Stylish cursor follower (default off)
   const [showCursorTag, setShowCursorTag] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: -200, y: -200, visible: false });
 
@@ -38,12 +133,75 @@ export default function App() {
   const [connectSourceId, setConnectSourceId] = useState(null);
   const [arrowStyleOverride, setArrowStyleOverride] = useState('');
 
+  // Auto-Backup (Safe Mode)
+  const [autoBackupPin, setAutoBackupPin] = useState(
+    () => localStorage.getItem(AUTOBACKUP_PIN_KEY) || ''
+  );
+  const [autoBackupEnabled, setAutoBackupEnabled] = useState(
+    () => localStorage.getItem(AUTOBACKUP_ON_KEY) === 'true'
+  );
+
+  // Daily Browser Notification / Reminder
+  const [reminder, setReminder] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(REMINDER_KEY) || 'null');
+      return saved || { enabled: false, time: '21:00', lastNotifiedDate: '' };
+    } catch {
+      return { enabled: false, time: '21:00', lastNotifiedDate: '' };
+    }
+  });
+  const [showReminderModal, setShowReminderModal] = useState(false);
+  const [inAppReminderBanner, setInAppReminderBanner] = useState('');
+
+  // Canvas Theme (Original Light + Solid Non-Glass Themes)
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved && VALID_THEME_IDS.has(saved) ? saved : 'light';
+  });
+  const [showThemeMenu, setShowThemeMenu] = useState(false);
+  const themeMenuRef = useRef(null);
+  const activeThemeMeta = useMemo(
+    () => THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0],
+    [theme]
+  );
+
+  useEffect(() => {
+    localStorage.setItem(THEME_KEY, theme);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    if (!showThemeMenu) return undefined;
+    function handleOutsideClick(e) {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target)) {
+        setShowThemeMenu(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
+  }, [showThemeMenu]);
+
   // Modals
   const [pinModalTab, setPinModalTab] = useState(null);
   const [showAddTracker, setShowAddTracker] = useState(false);
   const [editingArrow, setEditingArrow] = useState(null);
   const [showCelebration, setShowCelebration] = useState(false);
-  const prevProgressRef = useRef({ date: null, done: 0, total: 0 });
+  const prevProgressRef = useRef({ date: null, done: 0, total: 0, notDone: 0 });
+
+  // Undo / Redo Stacks
+  const undoStackRef = useRef([]);
+  const redoStackRef = useRef([]);
+  const [historyCounts, setHistoryCounts] = useState({ undo: 0, redo: 0 });
+  const dragSnapshotSavedRef = useRef(false);
+
+  // Canvas Pan & Pinch-to-Zoom refs
+  const canvasRef = useRef(null);
+  const touchGestureRef = useRef(null);
+  const mousePanRef = useRef(null);
 
   // Measured node sizes for smooth arrow anchor points
   const [nodeSizes, setNodeSizes] = useState({});
@@ -56,6 +214,20 @@ export default function App() {
       return { ...prev, [id]: size };
     });
   }, []);
+
+  function syncHistoryCounts() {
+    setHistoryCounts({
+      undo: undoStackRef.current.length,
+      redo: redoStackRef.current.length,
+    });
+  }
+
+  function pushUndoSnapshot(wsSnapshot) {
+    if (!wsSnapshot) return;
+    undoStackRef.current = [...undoStackRef.current.slice(-24), cloneBoardState(wsSnapshot)];
+    redoStackRef.current = [];
+    syncHistoryCounts();
+  }
 
   // Initialize or load existing PIN workspace
   useEffect(() => {
@@ -147,28 +319,39 @@ export default function App() {
     const trackers = workspace?.trackers || [];
     let total = 0;
     let done = 0;
+    let noNeed = 0;
+    let notDone = 0;
     trackers.forEach((t) => {
       (t.accounts || []).forEach((a) => {
         total += 1;
-        if (dailyMap[a.id]) done += 1;
+        const st = normalizeStatus(dailyMap[a.id]);
+        if (st === 'done') done += 1;
+        else if (st === 'no_need') noNeed += 1;
+        else notDone += 1;
       });
     });
-    const pct = total ? Math.round((done / total) * 100) : 0;
-    return { total, done, pct };
+    const effectiveTotal = total - noNeed;
+    const pct = effectiveTotal
+      ? Math.round((done / effectiveTotal) * 100)
+      : total > 0 && noNeed === total
+      ? 100
+      : 0;
+    const allComplete = total > 0 && notDone === 0 && done > 0;
+    return { total, done, noNeed, notDone, effectiveTotal, pct, allComplete };
   }, [workspace?.trackers, dailyMap]);
 
-  // Trigger celebration when all tasks for the selected date transition to Done
+  // Trigger celebration when all required tasks for the selected date finish
   useEffect(() => {
     if (!workspace) return;
     const prev = prevProgressRef.current;
-    const isNowComplete = progress.total > 0 && progress.done === progress.total;
-    const wasSameDateIncomplete =
-      prev.date === selectedDate && prev.done < prev.total;
+    const isNowComplete = progress.allComplete;
+    const wasSameDateIncomplete = prev.date === selectedDate && prev.notDone > 0;
 
     prevProgressRef.current = {
       date: selectedDate,
       done: progress.done,
       total: progress.total,
+      notDone: progress.notDone,
     };
 
     if (isNowComplete && wasSameDateIncomplete) {
@@ -176,7 +359,7 @@ export default function App() {
     } else if (!isNowComplete && showCelebration) {
       setShowCelebration(false);
     }
-  }, [workspace, selectedDate, progress.done, progress.total, showCelebration]);
+  }, [workspace, selectedDate, progress, showCelebration]);
 
   useEffect(() => {
     if (!showCelebration) return;
@@ -184,24 +367,131 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [showCelebration]);
 
-  async function runSyncAction(fn) {
+  // Daily Browser Notification / Reminder Checker
+  const fireReminderNotification = useCallback(
+    (count) => {
+      const text =
+        count > 0
+          ? `You still have ${count} task${count > 1 ? 's' : ''} Not Done today!`
+          : 'Reminder test: All your daily tasks are checked!';
+      setInAppReminderBanner(text);
+
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification('StickySync Daily Reminder', {
+            body: text,
+            tag: 'stickysync-daily-reminder',
+          });
+        } catch {
+          // ignore notification constructor errors on mobile browsers
+        }
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!reminder.enabled || !workspace) return;
+
+    function checkReminder() {
+      const todayKey = getLocalDateKey();
+      const nowHHMM = getCurrentHHMM();
+      if (reminder.lastNotifiedDate === todayKey) return;
+      if (nowHHMM < (reminder.time || '21:00')) return;
+
+      const todayLogs = (workspace.dailyLogs && workspace.dailyLogs[todayKey]) || {};
+      let pendingToday = 0;
+      (workspace.trackers || []).forEach((t) => {
+        (t.accounts || []).forEach((a) => {
+          if (normalizeStatus(todayLogs[a.id]) === 'not_done') pendingToday += 1;
+        });
+      });
+
+      if (pendingToday > 0) {
+        fireReminderNotification(pendingToday);
+        const nextRem = { ...reminder, lastNotifiedDate: todayKey };
+        setReminder(nextRem);
+        localStorage.setItem(REMINDER_KEY, JSON.stringify(nextRem));
+      }
+    }
+
+    checkReminder();
+    const timer = setInterval(checkReminder, 30000);
+    return () => clearInterval(timer);
+  }, [reminder, workspace, fireReminderNotification]);
+
+  function handleSaveReminder(nextRem) {
+    setReminder(nextRem);
+    localStorage.setItem(REMINDER_KEY, JSON.stringify(nextRem));
+  }
+
+  function handleSetAutoBackup(pinVal, enabled) {
+    setAutoBackupPin(pinVal);
+    setAutoBackupEnabled(enabled);
+    if (pinVal) localStorage.setItem(AUTOBACKUP_PIN_KEY, pinVal);
+    localStorage.setItem(AUTOBACKUP_ON_KEY, enabled ? 'true' : 'false');
+  }
+
+  async function runSyncAction(fn, { skipAutoBackup = false } = {}) {
     setSyncing(true);
     try {
       const res = await fn();
+      const nextWs = res?.workspace || workspace;
       if (res?.workspace) {
         setWorkspace(res.workspace);
       }
-      setSyncLabel('Saved & Synced');
+
+      if (
+        !skipAutoBackup &&
+        autoBackupEnabled &&
+        autoBackupPin &&
+        nextWs?.pin &&
+        autoBackupPin !== nextWs.pin
+      ) {
+        // Safe Mode background auto-backup (never overwrites with empty board)
+        api
+          .backupWorkspace(nextWs.pin, autoBackupPin, true)
+          .then(() => setSyncLabel(`Synced · Auto-Backup → ${autoBackupPin}`))
+          .catch(() => setSyncLabel('Saved (Auto-Backup failed)'));
+      } else {
+        setSyncLabel('Saved & Synced');
+      }
       return res;
     } finally {
       setSyncing(false);
     }
   }
 
+  // Undo / Redo handlers
+  const handleUndo = useCallback(async () => {
+    if (!workspace?.pin || undoStackRef.current.length === 0) return;
+    const prevSnap = undoStackRef.current[undoStackRef.current.length - 1];
+    undoStackRef.current = undoStackRef.current.slice(0, -1);
+    redoStackRef.current = [...redoStackRef.current.slice(-24), cloneBoardState(workspace)];
+    syncHistoryCounts();
+
+    setWorkspace((prev) => ({ ...prev, ...prevSnap }));
+    await runSyncAction(() => api.restoreSnapshot(workspace.pin, prevSnap));
+  }, [workspace, autoBackupEnabled, autoBackupPin]);
+
+  const handleRedo = useCallback(async () => {
+    if (!workspace?.pin || redoStackRef.current.length === 0) return;
+    const nextSnap = redoStackRef.current[redoStackRef.current.length - 1];
+    redoStackRef.current = redoStackRef.current.slice(0, -1);
+    undoStackRef.current = [...undoStackRef.current.slice(-24), cloneBoardState(workspace)];
+    syncHistoryCounts();
+
+    setWorkspace((prev) => ({ ...prev, ...nextSnap }));
+    await runSyncAction(() => api.restoreSnapshot(workspace.pin, nextSnap));
+  }, [workspace, autoBackupEnabled, autoBackupPin]);
+
   // PIN handlers
   async function handleConnectPin(pin) {
     const data = await api.connectByPin(pin);
     localStorage.setItem(PIN_STORAGE_KEY, data.workspace.pin);
+    undoStackRef.current = [];
+    redoStackRef.current = [];
+    syncHistoryCounts();
     setWorkspace(data.workspace);
     setSyncLabel(`Connected to PIN ${data.workspace.pin}`);
   }
@@ -216,31 +506,44 @@ export default function App() {
   async function handleCreateNewWorkspace() {
     const data = await api.createWorkspace();
     localStorage.setItem(PIN_STORAGE_KEY, data.workspace.pin);
+    undoStackRef.current = [];
+    redoStackRef.current = [];
+    syncHistoryCounts();
     setWorkspace(data.workspace);
     setSyncLabel(`New empty board · PIN ${data.workspace.pin}`);
   }
 
   async function handleClearBoard() {
-    await runSyncAction(() => api.clearWorkspace(workspace.pin));
+    pushUndoSnapshot(workspace);
+    await runSyncAction(() => api.clearWorkspace(workspace.pin), { skipAutoBackup: true });
   }
 
   // Sticky note handlers
-  async function handleAddNote(color) {
-    const offset = (workspace.notes.length % 5) * 28;
-    await runSyncAction(() =>
-      api.addNote(workspace.pin, {
-        title: 'Quick Note',
-        body: 'Tap to write your note...',
-        color,
-        tag: 'Note',
-        x: 140 + offset,
-        y: 130 + offset,
-      })
-    );
-  }
+  const handleAddNote = useCallback(
+    async (color) => {
+      if (!workspace) return;
+      pushUndoSnapshot(workspace);
+      const offset = (workspace.notes.length % 5) * 28;
+      await runSyncAction(() =>
+        api.addNote(workspace.pin, {
+          title: 'Quick Note',
+          body: 'Tap to write your note...',
+          color,
+          tag: 'Note',
+          x: 140 + offset,
+          y: 130 + offset,
+        })
+      );
+    },
+    [workspace, autoBackupEnabled, autoBackupPin]
+  );
 
   function handleNoteDragMove(noteId, x, y) {
     isInteractingRef.current = true;
+    if (!dragSnapshotSavedRef.current) {
+      pushUndoSnapshot(workspace);
+      dragSnapshotSavedRef.current = true;
+    }
     setWorkspace((prev) => ({
       ...prev,
       notes: prev.notes.map((n) => (n.id === noteId ? { ...n, x, y } : n)),
@@ -249,14 +552,17 @@ export default function App() {
 
   async function handleNoteDragEnd(noteId, x, y) {
     isInteractingRef.current = false;
+    dragSnapshotSavedRef.current = false;
     await runSyncAction(() => api.updateNote(workspace.pin, noteId, { x, y }));
   }
 
   async function handleNoteUpdate(noteId, patch) {
+    pushUndoSnapshot(workspace);
     await runSyncAction(() => api.updateNote(workspace.pin, noteId, patch));
   }
 
   async function handleNoteDelete(noteId) {
+    pushUndoSnapshot(workspace);
     await runSyncAction(() => api.deleteNote(workspace.pin, noteId));
   }
 
@@ -270,6 +576,7 @@ export default function App() {
       setConnectSourceId(null);
       return;
     }
+    pushUndoSnapshot(workspace);
     const fromId = connectSourceId;
     setConnectSourceId(null);
     setConnectMode(false);
@@ -286,16 +593,22 @@ export default function App() {
   }
 
   async function handleArrowSave(arrowId, patch) {
+    pushUndoSnapshot(workspace);
     await runSyncAction(() => api.updateArrow(workspace.pin, arrowId, patch));
   }
 
   async function handleArrowDelete(arrowId) {
+    pushUndoSnapshot(workspace);
     await runSyncAction(() => api.deleteArrow(workspace.pin, arrowId));
   }
 
   // Tracker handlers
   function handleTrackerDragMove(trackerId, x, y) {
     isInteractingRef.current = true;
+    if (!dragSnapshotSavedRef.current) {
+      pushUndoSnapshot(workspace);
+      dragSnapshotSavedRef.current = true;
+    }
     setWorkspace((prev) => ({
       ...prev,
       trackers: prev.trackers.map((t) => (t.id === trackerId ? { ...t, x, y } : t)),
@@ -304,30 +617,36 @@ export default function App() {
 
   async function handleTrackerDragEnd(trackerId, x, y) {
     isInteractingRef.current = false;
+    dragSnapshotSavedRef.current = false;
     await runSyncAction(() => api.updateTracker(workspace.pin, trackerId, { x, y }));
   }
 
-  async function handleToggleAccount(accountId, done) {
-    // Optimistic instant update for snappy mobile & desktop feel
+  async function handleToggleAccount(accountId, nextStatus) {
+    pushUndoSnapshot(workspace);
+    const storedVal =
+      nextStatus === 'done' ? true : nextStatus === 'not_done' ? false : 'no_need';
     setWorkspace((prev) => ({
       ...prev,
       dailyLogs: {
         ...(prev.dailyLogs || {}),
         [selectedDate]: {
           ...((prev.dailyLogs && prev.dailyLogs[selectedDate]) || {}),
-          [accountId]: done,
+          [accountId]: storedVal,
         },
       },
     }));
-    await runSyncAction(() => api.toggleDailyTask(workspace.pin, selectedDate, accountId, done));
+    await runSyncAction(() => api.toggleDailyTask(workspace.pin, selectedDate, accountId, nextStatus));
   }
 
-  async function handleToggleBulk(accountIds, done) {
+  async function handleToggleBulk(accountIds, nextStatus) {
     if (!accountIds || accountIds.length === 0) return;
+    pushUndoSnapshot(workspace);
+    const storedVal =
+      nextStatus === 'done' ? true : nextStatus === 'not_done' ? false : 'no_need';
     setWorkspace((prev) => {
       const nextDay = { ...((prev.dailyLogs && prev.dailyLogs[selectedDate]) || {}) };
       accountIds.forEach((id) => {
-        nextDay[id] = done;
+        nextDay[id] = storedVal;
       });
       return {
         ...prev,
@@ -338,7 +657,7 @@ export default function App() {
       };
     });
     await runSyncAction(() =>
-      api.toggleDailyTasksBulk(workspace.pin, selectedDate, accountIds, done)
+      api.toggleDailyTasksBulk(workspace.pin, selectedDate, accountIds, nextStatus)
     );
   }
 
@@ -347,11 +666,12 @@ export default function App() {
       (t.accounts || []).map((a) => a.id)
     );
     if (allIds.length === 0) return;
-    const targetDone = progress.done < progress.total;
-    await handleToggleBulk(allIds, targetDone);
+    const targetStatus = progress.notDone > 0 || progress.done < progress.effectiveTotal ? 'done' : 'not_done';
+    await handleToggleBulk(allIds, targetStatus);
   }
 
   async function handleAddTracker(payload) {
+    pushUndoSnapshot(workspace);
     const offset = (workspace.trackers.length % 4) * 32;
     await runSyncAction(() =>
       api.addTracker(workspace.pin, { ...payload, x: 450 + offset, y: 120 + offset })
@@ -359,15 +679,174 @@ export default function App() {
   }
 
   async function handleAddAccount(trackerId, payload) {
+    pushUndoSnapshot(workspace);
     await runSyncAction(() => api.addAccount(workspace.pin, trackerId, payload));
   }
 
   async function handleDeleteAccount(trackerId, accountId) {
+    pushUndoSnapshot(workspace);
     await runSyncAction(() => api.deleteAccount(workspace.pin, trackerId, accountId));
   }
 
   async function handleDeleteTracker(trackerId) {
+    pushUndoSnapshot(workspace);
     await runSyncAction(() => api.deleteTracker(workspace.pin, trackerId));
+  }
+
+  // Keyboard Shortcuts (Undo/Redo, Add Note, Add Tracker, Connect, View Toggle, Zoom, Esc)
+  useEffect(() => {
+    function onKeyDown(e) {
+      const tag = document.activeElement?.tagName;
+      const isEditingText =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        document.activeElement?.isContentEditable;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        if (isEditingText) return;
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        if (isEditingText) return;
+        e.preventDefault();
+        handleRedo();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        setConnectMode(false);
+        setConnectSourceId(null);
+        setPinModalTab(null);
+        setShowAddTracker(false);
+        setEditingArrow(null);
+        setShowReminderModal(false);
+        setShowThemeMenu(false);
+        return;
+      }
+
+      if (isEditingText || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'n') {
+        e.preventDefault();
+        handleAddNote('yellow');
+      } else if (k === 't') {
+        e.preventDefault();
+        setShowAddTracker(true);
+      } else if (k === 'c') {
+        e.preventDefault();
+        setConnectMode((v) => !v);
+        setConnectSourceId(null);
+      } else if (k === 'v') {
+        e.preventDefault();
+        setViewMode((v) => (v === 'canvas' ? 'grid' : 'canvas'));
+      } else if (k === '=' || k === '+') {
+        e.preventDefault();
+        setZoom((z) => Math.min(1.8, Number((z + 0.1).toFixed(2))));
+      } else if (k === '-') {
+        e.preventDefault();
+        setZoom((z) => Math.max(0.45, Number((z - 0.1).toFixed(2))));
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo, handleAddNote]);
+
+  // Canvas Touch Panning & Two-Finger Pinch-to-Zoom + Mouse Drag Panning
+  function handleCanvasTouchStart(e) {
+    const el = canvasRef.current;
+    if (!el) return;
+    if (e.touches.length === 2) {
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      touchGestureRef.current = { type: 'pinch', startDist: dist, startZoom: zoom };
+    } else if (
+      e.touches.length === 1 &&
+      !e.target.closest('.sticky-note') &&
+      !e.target.closest('.tracker-card') &&
+      !e.target.closest('button')
+    ) {
+      const t = e.touches[0];
+      touchGestureRef.current = {
+        type: 'pan',
+        startX: t.clientX,
+        startY: t.clientY,
+        scrollLeft: el.scrollLeft,
+        scrollTop: el.scrollTop,
+      };
+    }
+  }
+
+  function handleCanvasTouchMove(e) {
+    const el = canvasRef.current;
+    const g = touchGestureRef.current;
+    if (!el || !g) return;
+
+    if (g.type === 'pinch' && e.touches.length === 2) {
+      e.preventDefault();
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const scale = dist / Math.max(1, g.startDist);
+      const nextZoom = Math.min(1.8, Math.max(0.45, Number((g.startZoom * scale).toFixed(2))));
+      setZoom(nextZoom);
+    } else if (g.type === 'pan' && e.touches.length === 1) {
+      const t = e.touches[0];
+      el.scrollLeft = g.scrollLeft - (t.clientX - g.startX);
+      el.scrollTop = g.scrollTop - (t.clientY - g.startY);
+    }
+  }
+
+  function handleCanvasTouchEnd() {
+    touchGestureRef.current = null;
+  }
+
+  function handleCanvasMouseDown(e) {
+    if (
+      e.button !== 0 ||
+      e.target.closest('.sticky-note') ||
+      e.target.closest('.tracker-card') ||
+      e.target.closest('button') ||
+      e.target.closest('.empty-board-card')
+    ) {
+      return;
+    }
+    const el = canvasRef.current;
+    if (!el) return;
+    mousePanRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: el.scrollLeft,
+      scrollTop: el.scrollTop,
+    };
+
+    function onMove(ev) {
+      if (!mousePanRef.current) return;
+      el.scrollLeft = mousePanRef.current.scrollLeft - (ev.clientX - mousePanRef.current.startX);
+      el.scrollTop = mousePanRef.current.scrollTop - (ev.clientY - mousePanRef.current.startY);
+    }
+    function onUp() {
+      mousePanRef.current = null;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    }
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
+  function handleCanvasWheel(e) {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      setZoom((z) => Math.min(1.8, Math.max(0.45, Number((z + delta).toFixed(2)))));
+    }
   }
 
   if (loading || !workspace) {
@@ -416,7 +895,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       {/* Stylish Miro Floating Cursor Badge */}
       {showCursorTag && cursorPos.visible && (
         <div
@@ -486,9 +965,7 @@ export default function App() {
           </div>
 
           <div
-            className={`daily-pill ${
-              progress.total > 0 && progress.done === progress.total ? 'all-complete' : ''
-            }`}
+            className={`daily-pill ${progress.allComplete ? 'all-complete' : ''}`}
           >
             <input
               type="date"
@@ -500,43 +977,171 @@ export default function App() {
             <div className="progress-track">
               <div className="progress-fill" style={{ width: `${progress.pct}%` }} />
             </div>
-            <span style={{ color: '#059669' }}>
-              {progress.total > 0 && progress.done === progress.total
-                ? `🎉 ${progress.done} / ${progress.total} All Done!`
+            <span className="daily-progress-text">
+              {progress.allComplete
+                ? `🎉 ${progress.done} / ${progress.effectiveTotal} All Done!`
+                : progress.noNeed > 0
+                ? `${progress.done} / ${progress.effectiveTotal} (${progress.noNeed} No Need)`
                 : `${progress.done} / ${progress.total} Done`}
             </span>
             {progress.total > 0 && (
               <button
                 type="button"
                 className={`bulk-global-btn ${
-                  progress.done === progress.total ? 'is-all-done' : ''
+                  progress.notDone === 0 ? 'is-all-done' : ''
                 }`}
                 onClick={handleToggleAllPlatforms}
                 title={
-                  progress.done === progress.total
+                  progress.notDone === 0
                     ? 'Reset all platforms to Not Done'
                     : 'Mark ALL platforms Done in 1 click'
                 }
               >
-                {progress.done === progress.total ? '↺ Reset All' : '✓ All Done'}
+                {progress.notDone === 0 ? '↺ Reset All' : '✓ All Done'}
               </button>
             )}
           </div>
         </div>
 
         <div className="topbar-right">
+          <div className="theme-menu-wrap" ref={themeMenuRef}>
+            <button
+              type="button"
+              className="theme-menu-btn"
+              onClick={() => setShowThemeMenu((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={showThemeMenu}
+              title="Switch Canvas & Glass Theme"
+            >
+              <span
+                className="theme-swatch"
+                style={{ background: activeThemeMeta.swatch }}
+              />
+              <span>{activeThemeMeta.icon} Theme</span>
+              <span className="theme-caret">{showThemeMenu ? '▴' : '▾'}</span>
+            </button>
+
+            {showThemeMenu && (
+              <div
+                className="theme-menu-popover"
+                role="menu"
+                aria-label="Choose Canvas Theme"
+              >
+                <div className="theme-menu-heading">☀️ Light Themes</div>
+                <div className="theme-sample-grid">
+                  {LIGHT_THEMES.map((t) => {
+                    const isActive = theme === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isActive}
+                        className={`theme-sample-card sample-${t.id} ${
+                          isActive ? 'active' : ''
+                        }`}
+                        onClick={() => {
+                          setTheme(t.id);
+                          setShowThemeMenu(false);
+                        }}
+                      >
+                        <div className="sample-canvas">
+                          <div className="sample-header" />
+                          <div className="sample-nodes">
+                            <div className="sample-note" />
+                            <div className="sample-tracker">
+                              <span className="sample-line" />
+                              <span className="sample-pill" />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="sample-footer">
+                          <div className="sample-title-row">
+                            <span>
+                              {t.icon} {t.label}
+                            </span>
+                            {isActive && <span className="sample-check">✓</span>}
+                          </div>
+                          <div className="sample-sub">{t.subtitle}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="theme-menu-heading" style={{ marginTop: 12 }}>
+                  🌙 Dark Themes
+                </div>
+                <div className="theme-sample-grid">
+                  {DARK_THEMES.map((t) => {
+                    const isActive = theme === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isActive}
+                        className={`theme-sample-card sample-${t.id} ${
+                          isActive ? 'active' : ''
+                        }`}
+                        onClick={() => {
+                          setTheme(t.id);
+                          setShowThemeMenu(false);
+                        }}
+                      >
+                        <div className="sample-canvas">
+                          <div className="sample-header" />
+                          <div className="sample-nodes">
+                            <div className="sample-note" />
+                            <div className="sample-tracker">
+                              <span className="sample-line" />
+                              <span className="sample-pill" />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="sample-footer">
+                          <div className="sample-title-row">
+                            <span>
+                              {t.icon} {t.label}
+                            </span>
+                            {isActive && <span className="sample-check">✓</span>}
+                          </div>
+                          <div className="sample-sub">{t.subtitle}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {autoBackupEnabled && autoBackupPin && (
+            <button
+              type="button"
+              className="autobackup-pill"
+              onClick={() => setPinModalTab('backup')}
+              title="Safe Mode Auto-Backup active — click to manage or stop"
+            >
+              🛡 → {autoBackupPin}
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`secondary-action ${reminder.enabled ? 'reminder-on' : ''}`}
+            style={{ padding: '6px 10px', fontSize: 12 }}
+            onClick={() => setShowReminderModal(true)}
+            title="Daily Browser Reminder"
+          >
+            🔔 {reminder.enabled ? reminder.time : 'Remind'}
+          </button>
+
           {((workspace.notes && workspace.notes.length > 0) ||
             (workspace.trackers && workspace.trackers.length > 0)) && (
             <button
               type="button"
-              className="secondary-action"
-              style={{
-                padding: '6px 10px',
-                fontSize: 12,
-                color: '#b91c1c',
-                borderColor: '#fecaca',
-                background: '#fff1f2',
-              }}
+              className="secondary-action clear-board-btn"
               title="Clear all notes, arrows, and trackers"
               onClick={() => {
                 if (window.confirm('Clear all notes, arrows, and trackers from this board?')) {
@@ -547,11 +1152,12 @@ export default function App() {
               Clear
             </button>
           )}
+
           <button
             type="button"
             className="pin-pill"
             onClick={() => setPinModalTab('share')}
-            title="View or customize your Sync PIN"
+            title="View, customize PIN, or configure Auto-Backup"
           >
             <span>PIN:</span>
             <span className="pin-code-badge">{workspace.pin}</span>
@@ -578,6 +1184,16 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {/* In-App Reminder Banner */}
+      {inAppReminderBanner && (
+        <div className="reminder-toast">
+          <span>🔔 {inAppReminderBanner}</span>
+          <button type="button" onClick={() => setInAppReminderBanner('')}>
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Main Workspace */}
       <div className="workspace">
@@ -616,7 +1232,7 @@ export default function App() {
               <button
                 type="button"
                 className={`tool-btn ${!connectMode ? 'active' : ''}`}
-                title="Pointer / Drag Mode"
+                title="Pointer / Drag Mode (Esc)"
                 onClick={() => {
                   setConnectMode(false);
                   setConnectSourceId(null);
@@ -639,7 +1255,7 @@ export default function App() {
               <button
                 type="button"
                 className="tool-btn"
-                title="Add Sticky Note"
+                title="Add Sticky Note (Shortcut: N)"
                 onClick={() => handleAddNote('yellow')}
               >
                 <svg
@@ -660,7 +1276,7 @@ export default function App() {
               <button
                 type="button"
                 className={`tool-btn ${connectMode ? 'active' : ''}`}
-                title="Connect 2 cards with a stylish arrow"
+                title="Connect 2 cards with a stylish arrow (Shortcut: C)"
                 onClick={() => {
                   setConnectMode((v) => !v);
                   setConnectSourceId(null);
@@ -684,7 +1300,7 @@ export default function App() {
               <button
                 type="button"
                 className="tool-btn"
-                title="Add Site Daily Tracker Card"
+                title="Add Site Daily Tracker Card (Shortcut: T)"
                 onClick={() => setShowAddTracker(true)}
               >
                 <svg
@@ -724,8 +1340,16 @@ export default function App() {
               </div>
             </aside>
 
-            {/* Miro Dot-Grid Canvas */}
-            <main className="canvas-area">
+            {/* Miro Dot-Grid Canvas (Supports Touch Pan + Pinch-to-Zoom + Mouse Drag Pan) */}
+            <main
+              ref={canvasRef}
+              className="canvas-area"
+              onTouchStart={handleCanvasTouchStart}
+              onTouchMove={handleCanvasTouchMove}
+              onTouchEnd={handleCanvasTouchEnd}
+              onMouseDown={handleCanvasMouseDown}
+              onWheel={handleCanvasWheel}
+            >
               <div
                 className="canvas-stage"
                 style={{ transform: `scale(${zoom})` }}
@@ -822,8 +1446,8 @@ export default function App() {
                 </span>
               ) : (
                 <span>
-                  <strong>Tip:</strong> Drag cards, click color dots to add notes, or tap{' '}
-                  <strong>Done / Not Done</strong> to sync across devices.
+                  <strong>Shortcuts:</strong> <strong>N</strong> Note · <strong>T</strong> Tracker ·{' '}
+                  <strong>C</strong> Arrow · <strong>Ctrl+Z/Y</strong> Undo/Redo · Pinch/Drag to Pan
                 </span>
               )}
             </div>
@@ -833,7 +1457,27 @@ export default function App() {
                 <button
                   type="button"
                   className="icon-mini"
-                  onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(1))))}
+                  disabled={historyCounts.undo === 0}
+                  title="Undo (Ctrl+Z)"
+                  onClick={handleUndo}
+                >
+                  ↶
+                </button>
+                <button
+                  type="button"
+                  className="icon-mini"
+                  disabled={historyCounts.redo === 0}
+                  title="Redo (Ctrl+Y)"
+                  onClick={handleRedo}
+                >
+                  ↷
+                </button>
+              </div>
+              <div className="control-pill">
+                <button
+                  type="button"
+                  className="icon-mini"
+                  onClick={() => setZoom((z) => Math.max(0.45, Number((z - 0.1).toFixed(2))))}
                 >
                   −
                 </button>
@@ -841,7 +1485,7 @@ export default function App() {
                 <button
                   type="button"
                   className="icon-mini"
-                  onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(1))))}
+                  onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.1).toFixed(2))))}
                 >
                   +
                 </button>
@@ -856,8 +1500,8 @@ export default function App() {
                   Daily Trackers for {selectedDate}
                 </h2>
                 <p style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>
-                  Synced via PIN <strong>{workspace.pin}</strong> — mark Done or Not Done from any
-                  device.
+                  Synced via PIN <strong>{workspace.pin}</strong> — mark Done, Not Done, or No Need
+                  from any device.
                 </p>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -865,12 +1509,12 @@ export default function App() {
                   <button
                     type="button"
                     className={`bulk-global-btn ${
-                      progress.done === progress.total ? 'is-all-done' : ''
+                      progress.notDone === 0 ? 'is-all-done' : ''
                     }`}
                     style={{ padding: '9px 14px', fontSize: 13 }}
                     onClick={handleToggleAllPlatforms}
                   >
-                    {progress.done === progress.total
+                    {progress.notDone === 0
                       ? '↺ Mark All Not Done'
                       : '✓ Mark All Platforms Done'}
                   </button>
@@ -909,6 +1553,9 @@ export default function App() {
         <PinModal
           currentPin={workspace.pin}
           initialTab={pinModalTab}
+          autoBackupPin={autoBackupPin}
+          autoBackupEnabled={autoBackupEnabled}
+          onSetAutoBackup={handleSetAutoBackup}
           onClose={() => setPinModalTab(null)}
           onConnectPin={handleConnectPin}
           onChangePin={handleChangePin}
@@ -933,10 +1580,20 @@ export default function App() {
         />
       )}
 
+      {showReminderModal && (
+        <ReminderModal
+          reminder={reminder}
+          pendingCount={progress.notDone}
+          onSaveReminder={handleSaveReminder}
+          onTestNotify={() => fireReminderNotification(progress.notDone)}
+          onClose={() => setShowReminderModal(false)}
+        />
+      )}
+
       <CelebrationOverlay
         visible={showCelebration}
         date={selectedDate}
-        total={progress.total}
+        total={progress.effectiveTotal}
         onDismiss={() => setShowCelebration(false)}
       />
     </div>

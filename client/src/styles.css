@@ -88,12 +88,12 @@ input, textarea {
   background: #34d399;
 }
 
-/* Top Bar */
+/* Top Bar (Non-Transparent across all themes) */
 .topbar {
   min-height: 62px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
+  background: #ffffff;
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,6 +102,31 @@ input, textarea {
   z-index: 50;
   flex-shrink: 0;
   flex-wrap: wrap;
+}
+
+.daily-progress-text {
+  color: #047857;
+  font-weight: 700;
+}
+
+.clear-board-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fff1f2;
+}
+
+.clear-board-btn:hover {
+  background: #ffe4e6;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
 }
 
 .brand {
@@ -191,11 +216,12 @@ input, textarea {
 .seg-btn {
   border: none;
   background: transparent;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 7px;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -215,6 +241,7 @@ input, textarea {
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .date-input {
@@ -229,11 +256,12 @@ input, textarea {
 }
 
 .progress-track {
-  width: 64px;
+  width: 60px;
   height: 7px;
   background: var(--surface-muted);
   border-radius: 999px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .progress-fill {
@@ -246,7 +274,8 @@ input, textarea {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-wrap: wrap;
 }
 
 .pin-pill {
@@ -255,11 +284,12 @@ input, textarea {
   gap: 7px;
   background: linear-gradient(135deg, #eef2ff, #f5f3ff);
   border: 1.5px solid #c7d2fe;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 10px;
   font-size: 12.5px;
   font-weight: 700;
   color: #3730a3;
+  white-space: nowrap;
 }
 
 .pin-code-badge {
@@ -283,6 +313,7 @@ input, textarea {
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .connect-btn:hover {
@@ -313,17 +344,17 @@ input, textarea {
   transform-origin: 0 0;
 }
 
-/* Floating Style Bar */
+/* Floating Style Bar (positioned relative to .workspace so it never collides with header) */
 .style-float-bar {
-  position: fixed;
-  top: 74px;
+  position: absolute;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 5px 8px;
+  padding: 5px 10px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -332,6 +363,7 @@ input, textarea {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .style-chip {
@@ -353,7 +385,7 @@ input, textarea {
 
 /* Left Miro Toolbar */
 .left-toolbar {
-  position: fixed;
+  position: absolute;
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
@@ -468,6 +500,7 @@ input, textarea {
   padding: 14px 15px 12px;
   box-shadow: var(--shadow-sticky);
   cursor: var(--cursor-miro-grab);
+  touch-action: none;
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -537,10 +570,10 @@ input, textarea {
   border: none;
   background: rgba(255, 255, 255, 0.55);
   color: #334155;
-  width: 20px;
-  height: 20px;
+  width: 23px;
+  height: 23px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -550,6 +583,14 @@ input, textarea {
 .mini-del-btn:hover {
   background: #fee2e2;
   color: #b91c1c;
+}
+
+.b2{
+  font-size: 18px;
+}
+
+.b2:hover{
+  background-color: blue;
 }
 
 .sticky-title-input {
@@ -591,13 +632,15 @@ input, textarea {
 /* Daily Tracker Cards */
 .tracker-card {
   position: absolute;
-  width: 315px;
+  width: 368px;
+  max-width: calc(100vw - 28px);
   background: var(--surface);
   border-radius: 16px;
   border: 1.5px solid var(--border);
   box-shadow: var(--shadow-md);
   z-index: 12;
   cursor: var(--cursor-miro-grab);
+  touch-action: none;
   overflow: hidden;
   transition: box-shadow 0.18s ease, border-color 0.18s ease;
 }
@@ -608,10 +651,11 @@ input, textarea {
 }
 
 .tracker-head {
-  padding: 12px 14px;
+  padding: 12px 13px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   border-bottom: 1px solid var(--border);
   background: #fafbfe;
 }
@@ -619,7 +663,13 @@ input, textarea {
 .site-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.site-info > div:last-child {
+  min-width: 0;
 }
 
 .site-badge {
@@ -645,27 +695,37 @@ input, textarea {
   font-size: 14px;
   font-weight: 700;
   color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .site-task {
   font-size: 11.5px;
   color: var(--text-muted);
   margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tracker-head-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .tracker-count {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 750;
   padding: 4px 8px;
   border-radius: 999px;
   background: var(--surface-muted);
   color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.1;
 }
 
 .tracker-count.all-done {
@@ -726,20 +786,22 @@ input, textarea {
 .status-btn {
   border: none;
   border-radius: 9px;
-  padding: 7px 11px;
-  font-size: 12px;
+  padding: 6px 9px;
+  font-size: 11.5px;
   font-weight: 700;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   transition: all 0.15s ease;
-  min-width: 96px;
+  min-width: 86px;
   justify-content: center;
+  white-space: nowrap;
 }
 
 .status-btn.done {
   background: var(--success);
   color: #ffffff;
+  font-family: comic sans ms;
   box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
 }
 
@@ -752,6 +814,7 @@ input, textarea {
   background: var(--pending-bg);
   color: var(--pending-text);
   border: 1px solid var(--pending-border);
+  font-family: comic sans ms;
 }
 
 .status-btn.not-done:hover {
@@ -811,14 +874,15 @@ input, textarea {
 
 .grid-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
   gap: 18px;
-  max-width: 1120px;
+  max-width: 1180px;
 }
 
 .grid-cards .tracker-card {
   position: static;
   width: 100%;
+  max-width: 100%;
   cursor: var(--cursor-miro-default);
 }
 
@@ -983,8 +1047,72 @@ input, textarea {
   margin-bottom: 12px;
 }
 
+.success-banner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.modal-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.modal-subnote {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.pin-label-accent {
+  font-size: 12px;
+  color: #4338ca;
+  font-weight: 700;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.btn-danger-soft {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fff1f2;
+}
+
+.btn-danger-soft:hover {
+  background: #ffe4e6;
+}
+
+.btn-accent-soft {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+
+.btn-accent-soft:hover {
+  background: #e0e7ff;
+}
+
 .bottom-controls {
-  position: fixed;
+  position: absolute;
   right: 18px;
   bottom: 16px;
   display: flex;
@@ -994,7 +1122,7 @@ input, textarea {
 }
 
 .control-pill {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -1023,10 +1151,10 @@ input, textarea {
 }
 
 .hint-toast {
-  position: fixed;
+  position: absolute;
   left: 78px;
   bottom: 16px;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.92);
   color: #f8fafc;
   padding: 8px 13px;
   border-radius: 11px;
@@ -1036,6 +1164,7 @@ input, textarea {
   gap: 8px;
   box-shadow: var(--shadow-md);
   z-index: 40;
+  max-width: calc(100% - 360px);
 }
 
 .preset-row {
@@ -1052,9 +1181,11 @@ input, textarea {
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 650;
+  color: var(--text-main);
 }
 
-.preset-chip:hover {
+.preset-chip:hover,
+.preset-chip.active {
   background: var(--primary-soft);
   border-color: #c7d2fe;
   color: var(--primary);
@@ -1171,7 +1302,7 @@ input, textarea {
 }
 
 .empty-board-card {
-  position: fixed;
+  position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -1217,6 +1348,7 @@ input, textarea {
   border-radius: 999px;
   white-space: nowrap;
   transition: all 0.15s ease;
+  font-family: comic sans ms;
 }
 
 .bulk-site-btn:hover {
@@ -1261,8 +1393,1384 @@ input, textarea {
   box-shadow: none;
 }
 
+.grid-cards .tracker-card {
+  touch-action: auto;
+}
+
+.account-row.is-no-need {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.no-need-btn {
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 6px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #ffffff;
+  color: #64748b;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  font-family: comic sans ms;
+}
+
+.no-need-btn:hover {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.no-need-btn.active {
+  background: #f59e0b;
+  color: #ffffff;
+  border-color: #d97706;
+}
+
+.autobackup-pill {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.reminder-on {
+  background: #eef2ff !important;
+  border-color: #c7d2fe !important;
+  color: #4338ca !important;
+}
+
+.reminder-toast {
+  position: fixed;
+  top: 72px;
+  right: 18px;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+  z-index: 90;
+}
+
+.reminder-toast button {
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   THEME SWITCHER & RICH COLORFUL GLASS THEMES
+   (Zero blue, zero pure black; 0ms pure-CSS frosted glass)
+   ========================================================= */
+
+.theme-menu-wrap {
+  position: relative;
+}
+
+.theme-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.theme-menu-btn:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.theme-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(15, 23, 42, 0.22);
+  flex-shrink: 0;
+}
+
+.theme-caret {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.theme-menu-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 368px;
+  max-width: 92vw;
+  max-height: 78vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.28);
+  z-index: 120;
+}
+
+.theme-menu-heading {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.theme-sample-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.theme-sample-card {
+  text-align: left;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.theme-sample-card:hover {
+  transform: translateY(-2px);
+  border-color: #94a3b8;
+}
+
+.theme-sample-card.active {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+.sample-canvas {
+  height: 76px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.sample-header {
+  height: 11px;
+  border-radius: 5px;
+  width: 100%;
+}
+
+.sample-nodes {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  flex: 1;
+  margin-top: 6px;
+}
+
+.sample-note {
+  width: 38%;
+  border-radius: 5px 5px 10px 5px;
+}
+
+.sample-tracker {
+  flex: 1;
+  border-radius: 7px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sample-line {
+  display: block;
+  height: 5px;
+  width: 72%;
+  border-radius: 99px;
+}
+
+.sample-pill {
+  display: block;
+  height: 11px;
+  width: 62%;
+  border-radius: 5px;
+  align-self: flex-end;
+}
+
+/* Sample Preview 1: Original Light */
+.sample-light .sample-canvas {
+  background-color: #f8fafc;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.sample-light .sample-header { background: #ffffff; border: 1px solid #cbd5e1; }
+.sample-light .sample-note { background: #fef08a; border: 1px solid #facc15; }
+.sample-light .sample-tracker { background: #ffffff; border: 1px solid #cbd5e1; }
+.sample-light .sample-line { background: #64748b; }
+.sample-light .sample-pill { background: #10b981; }
+
+/* Sample Preview 2: Option A — Warm Sand Paper */
+.sample-sand .sample-canvas {
+  background-color: #faf5ed;
+  background-image: radial-gradient(#d6c7b4 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.sample-sand .sample-header { background: #fffdf9; border: 1px solid #e7ddd0; }
+.sample-sand .sample-note { background: #fef08a; border: 1px solid #eab308; }
+.sample-sand .sample-tracker { background: #ffffff; border: 1px solid #e7ddd0; }
+.sample-sand .sample-line { background: #78350f; }
+.sample-sand .sample-pill { background: #c2410c; }
+
+/* Sample Preview 3: Option B — Sage Mint Studio */
+.sample-sage .sample-canvas {
+  background-color: #f0f7f3;
+  background-image: radial-gradient(#b5d3c3 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.sample-sage .sample-header { background: #ffffff; border: 1px solid #cde2d7; }
+.sample-sage .sample-note { background: #bbf7d0; border: 1px solid #4ade80; }
+.sample-sage .sample-tracker { background: #ffffff; border: 1px solid #cde2d7; }
+.sample-sage .sample-line { background: #065f46; }
+.sample-sage .sample-pill { background: #047857; }
+
+/* Sample Preview 4: Option C — Lavender Rose Paper */
+.sample-lavender .sample-canvas {
+  background-color: #f8f4fb;
+  background-image: radial-gradient(#d4c1e4 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.sample-lavender .sample-header { background: #ffffff; border: 1px solid #e4d8ee; }
+.sample-lavender .sample-note { background: #fecdd3; border: 1px solid #fb7185; }
+.sample-lavender .sample-tracker { background: #ffffff; border: 1px solid #e4d8ee; }
+.sample-lavender .sample-line { background: #6b21a8; }
+.sample-lavender .sample-pill { background: #9333ea; }
+
+/* Sample Preview 5: Option E — Forest Pine Dark (Solid Non-Glass) */
+.sample-pine .sample-canvas {
+  background-color: #10211b;
+  background-image: radial-gradient(#274c3e 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.sample-pine .sample-header { background: #162c24; border: 1px solid #2b5244; }
+.sample-pine .sample-note { background: #183a2d; border: 1px solid #34d399; }
+.sample-pine .sample-tracker { background: #162b23; border: 1px solid #2b5244; }
+.sample-pine .sample-line { background: #a7f3d0; }
+.sample-pine .sample-pill { background: #10b981; }
+
+/* Sample Preview 6: Warm Sunset Glass */
+.sample-sunset .sample-canvas {
+  background-color: #1c0c14;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.35), transparent 55%),
+    radial-gradient(circle at 82% 75%, rgba(245, 158, 11, 0.3), transparent 55%),
+    radial-gradient(rgba(255, 228, 230, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 10px 10px;
+}
+.sample-sunset .sample-header { background: #28101c; border: 1px solid rgba(253, 164, 175, 0.45); }
+.sample-sunset .sample-note { background: rgba(68, 30, 18, 0.92); border: 1px solid rgba(251, 146, 60, 0.7); }
+.sample-sunset .sample-tracker { background: rgba(44, 18, 31, 0.88); border: 1px solid rgba(253, 164, 175, 0.45); }
+.sample-sunset .sample-line { background: rgba(255, 241, 242, 0.85); }
+.sample-sunset .sample-pill { background: linear-gradient(135deg, #f43f5e, #f59e0b); }
+
+/* Sample Preview 7: Aurora Botanical Glass */
+.sample-aurora .sample-canvas {
+  background-color: #0b1c17;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.35), transparent 55%),
+    radial-gradient(circle at 82% 75%, rgba(232, 121, 249, 0.3), transparent 55%),
+    radial-gradient(rgba(167, 243, 208, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 10px 10px;
+}
+.sample-aurora .sample-header { background: #102820; border: 1px solid rgba(110, 231, 183, 0.45); }
+.sample-aurora .sample-note { background: rgba(16, 54, 40, 0.92); border: 1px solid rgba(52, 211, 153, 0.7); }
+.sample-aurora .sample-tracker { background: rgba(17, 45, 36, 0.88); border: 1px solid rgba(110, 231, 183, 0.45); }
+.sample-aurora .sample-line { background: rgba(236, 253, 245, 0.85); }
+.sample-aurora .sample-pill { background: linear-gradient(135deg, #10b981, #e879f9); }
+
+/* Sample Preview 8: Velvet Prism Glass */
+.sample-velvet .sample-canvas {
+  background-color: #170d21;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(192, 132, 252, 0.35), transparent 55%),
+    radial-gradient(circle at 82% 75%, rgba(251, 113, 133, 0.3), transparent 55%),
+    radial-gradient(rgba(245, 208, 254, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 10px 10px;
+}
+.sample-velvet .sample-header { background: #221330; border: 1px solid rgba(233, 213, 255, 0.45); }
+.sample-velvet .sample-note { background: rgba(50, 24, 68, 0.92); border: 1px solid rgba(217, 70, 239, 0.7); }
+.sample-velvet .sample-tracker { background: rgba(41, 23, 56, 0.88); border: 1px solid rgba(233, 213, 255, 0.45); }
+.sample-velvet .sample-line { background: rgba(253, 244, 255, 0.85); }
+.sample-velvet .sample-pill { background: linear-gradient(135deg, #c084fc, #fb7185); }
+
+.sample-footer {
+  padding: 7px 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sample-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sample-check {
+  color: #4f46e5;
+  font-weight: 900;
+}
+
+.sample-sub {
+  font-size: 10px;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* =========================================================
+   SOLID NON-GLASS THEMES (sand, sage, lavender, pine)
+   ========================================================= */
+
+/* Option A: Warm Sand Paper (Light) */
+.app-shell[data-theme="sand"] {
+  --bg-canvas: #faf5ed;
+  --dot-color: #d6c7b4;
+  --surface: #ffffff;
+  --surface-muted: #f4ede2;
+  --border: #e7ddd0;
+  --text-main: #3b2416;
+  --text-muted: #7c5840;
+  --primary: #c2410c;
+  --primary-soft: #ffedd5;
+}
+.app-shell[data-theme="sand"] .topbar {
+  background: #fffdf9;
+  border-bottom-color: #e7ddd0;
+}
+.app-shell[data-theme="sand"] .tracker-grid-view {
+  background: #faf5ed;
+}
+.app-shell[data-theme="sand"] .logo-box,
+.app-shell[data-theme="sand"] .style-chip.active,
+.app-shell[data-theme="sand"] .primary-action,
+.app-shell[data-theme="sand"] .pin-code-badge {
+  background: linear-gradient(135deg, #c2410c, #d97706);
+}
+.app-shell[data-theme="sand"] .pin-pill {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+.app-shell[data-theme="sand"] .connect-btn {
+  background: #3b2416;
+}
+.app-shell[data-theme="sand"] .connect-btn:hover {
+  background: #523320;
+}
+.app-shell[data-theme="sand"] .tracker-head {
+  background: #fdfaf5;
+}
+.app-shell[data-theme="sand"] .account-row {
+  background: #fbf8f3;
+  border-color: #ede4d8;
+}
+.app-shell[data-theme="sand"] .pin-display-box {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+.app-shell[data-theme="sand"] .big-pin,
+.app-shell[data-theme="sand"] .pin-label-accent {
+  color: #9a3412;
+}
+
+/* Option B: Sage Mint Studio (Light) */
+.app-shell[data-theme="sage"] {
+  --bg-canvas: #f0f7f3;
+  --dot-color: #b5d3c3;
+  --surface: #ffffff;
+  --surface-muted: #e6f2eb;
+  --border: #cde2d7;
+  --text-main: #0f2e22;
+  --text-muted: #3b6956;
+  --primary: #047857;
+  --primary-soft: #d1fae5;
+}
+.app-shell[data-theme="sage"] .topbar {
+  background: #ffffff;
+  border-bottom-color: #cde2d7;
+}
+.app-shell[data-theme="sage"] .tracker-grid-view {
+  background: #f0f7f3;
+}
+.app-shell[data-theme="sage"] .logo-box,
+.app-shell[data-theme="sage"] .style-chip.active,
+.app-shell[data-theme="sage"] .primary-action,
+.app-shell[data-theme="sage"] .pin-code-badge {
+  background: linear-gradient(135deg, #047857, #10b981);
+}
+.app-shell[data-theme="sage"] .pin-pill {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+.app-shell[data-theme="sage"] .connect-btn {
+  background: #0f2e22;
+}
+.app-shell[data-theme="sage"] .connect-btn:hover {
+  background: #174533;
+}
+.app-shell[data-theme="sage"] .tracker-head {
+  background: #f7fbf9;
+}
+.app-shell[data-theme="sage"] .account-row {
+  background: #f6faf8;
+  border-color: #dcebe3;
+}
+.app-shell[data-theme="sage"] .pin-display-box {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+.app-shell[data-theme="sage"] .big-pin,
+.app-shell[data-theme="sage"] .pin-label-accent {
+  color: #065f46;
+}
+
+/* Option C: Lavender Rose Paper (Light) */
+.app-shell[data-theme="lavender"] {
+  --bg-canvas: #f8f4fb;
+  --dot-color: #d4c1e4;
+  --surface: #ffffff;
+  --surface-muted: #f2eaf8;
+  --border: #e4d8ee;
+  --text-main: #2b1638;
+  --text-muted: #65487a;
+  --primary: #9333ea;
+  --primary-soft: #f3e8ff;
+}
+.app-shell[data-theme="lavender"] .topbar {
+  background: #ffffff;
+  border-bottom-color: #e4d8ee;
+}
+.app-shell[data-theme="lavender"] .tracker-grid-view {
+  background: #f8f4fb;
+}
+.app-shell[data-theme="lavender"] .logo-box,
+.app-shell[data-theme="lavender"] .style-chip.active,
+.app-shell[data-theme="lavender"] .primary-action,
+.app-shell[data-theme="lavender"] .pin-code-badge {
+  background: linear-gradient(135deg, #9333ea, #db2777);
+}
+.app-shell[data-theme="lavender"] .pin-pill {
+  background: #faf5ff;
+  border-color: #e9d5ff;
+  color: #6b21a8;
+}
+.app-shell[data-theme="lavender"] .connect-btn {
+  background: #2b1638;
+}
+.app-shell[data-theme="lavender"] .connect-btn:hover {
+  background: #412154;
+}
+.app-shell[data-theme="lavender"] .tracker-head {
+  background: #fcf9fe;
+}
+.app-shell[data-theme="lavender"] .account-row {
+  background: #faf7fc;
+  border-color: #ebe0f4;
+}
+.app-shell[data-theme="lavender"] .pin-display-box {
+  background: #faf5ff;
+  border-color: #d8b4fe;
+}
+.app-shell[data-theme="lavender"] .big-pin,
+.app-shell[data-theme="lavender"] .pin-label-accent {
+  color: #6b21a8;
+}
+
+/* Shared crisp styling for the 3 light paper themes */
+.app-shell[data-theme="sand"] .style-float-bar,
+.app-shell[data-theme="sage"] .style-float-bar,
+.app-shell[data-theme="lavender"] .style-float-bar,
+.app-shell[data-theme="sand"] .left-toolbar,
+.app-shell[data-theme="sage"] .left-toolbar,
+.app-shell[data-theme="lavender"] .left-toolbar,
+.app-shell[data-theme="sand"] .control-pill,
+.app-shell[data-theme="sage"] .control-pill,
+.app-shell[data-theme="lavender"] .control-pill,
+.app-shell[data-theme="sand"] .empty-board-card,
+.app-shell[data-theme="sage"] .empty-board-card,
+.app-shell[data-theme="lavender"] .empty-board-card {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Option E: Forest Pine Dark (100% Solid Non-Glass, Zero Blue, Zero Pure Black) */
+.app-shell[data-theme="pine"] {
+  --bg-canvas: #10211b;
+  --dot-color: #274c3e;
+  --surface: #162b23;
+  --surface-muted: #1e3a2f;
+  --border: #2b5244;
+  --text-main: #ecfdf5;
+  --text-muted: #a7f3d0;
+  --primary: #10b981;
+  --primary-soft: #1b4335;
+  --shadow-md: 0 14px 32px -10px rgba(4, 15, 11, 0.55);
+  --shadow-sticky: 0 12px 24px -8px rgba(4, 15, 11, 0.45);
+  color: #ecfdf5;
+}
+
+.app-shell[data-theme="pine"] .topbar {
+  background: #162c24;
+  border-bottom: 1.5px solid #2b5244;
+  box-shadow: 0 4px 16px rgba(4, 15, 11, 0.35);
+  color: #ecfdf5;
+}
+
+.app-shell[data-theme="pine"] .tracker-grid-view {
+  background: #10211b;
+}
+
+.app-shell[data-theme="pine"] .left-toolbar,
+.app-shell[data-theme="pine"] .style-float-bar,
+.app-shell[data-theme="pine"] .control-pill,
+.app-shell[data-theme="pine"] .empty-board-card,
+.app-shell[data-theme="pine"] .modal-card,
+.app-shell[data-theme="pine"] .theme-menu-popover,
+.app-shell[data-theme="pine"] .tracker-card {
+  background: #162b23;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: #2b5244;
+  color: #ecfdf5;
+}
+
+.app-shell[data-theme="pine"] .hint-toast,
+.app-shell[data-theme="pine"] .reminder-toast {
+  background: #1a342a;
+  border: 1px solid #2b5244;
+  color: #ecfdf5;
+}
+
+.app-shell[data-theme="pine"] .theme-sample-card {
+  background: #1c362c;
+  border-color: #2d5646;
+}
+.app-shell[data-theme="pine"] .theme-sample-card.active {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+}
+.app-shell[data-theme="pine"] .sample-title-row { color: #ecfdf5; }
+.app-shell[data-theme="pine"] .sample-check { color: #34d399; }
+.app-shell[data-theme="pine"] .sample-sub { color: #a7f3d0; }
+
+.app-shell[data-theme="pine"] .logo-box,
+.app-shell[data-theme="pine"] .style-chip.active,
+.app-shell[data-theme="pine"] .primary-action,
+.app-shell[data-theme="pine"] .pin-code-badge,
+.app-shell[data-theme="pine"] .connect-btn {
+  background: #059669;
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(5, 150, 105, 0.32);
+}
+
+.app-shell[data-theme="pine"] .connect-btn:hover,
+.app-shell[data-theme="pine"] .primary-action:hover {
+  background: #10b981;
+}
+
+.app-shell[data-theme="pine"] .segmented,
+.app-shell[data-theme="pine"] .pin-tabs {
+  background: #10211b;
+  border-color: #2b5244;
+}
+
+.app-shell[data-theme="pine"] .seg-btn.active,
+.app-shell[data-theme="pine"] .pin-tab.active {
+  background: #214236;
+  color: #ffffff;
+}
+
+.app-shell[data-theme="pine"] .daily-pill,
+.app-shell[data-theme="pine"] .pin-pill,
+.app-shell[data-theme="pine"] .secondary-action,
+.app-shell[data-theme="pine"] .theme-menu-btn,
+.app-shell[data-theme="pine"] .preset-chip,
+.app-shell[data-theme="pine"] .toggle-row {
+  background: #1e3a2f;
+  border-color: #346956;
+  color: #ecfdf5;
+}
+
+.app-shell[data-theme="pine"] .daily-pill.all-complete {
+  background: #164432;
+  border-color: #34d399;
+}
+
+.app-shell[data-theme="pine"] .daily-progress-text {
+  color: #6ee7b7;
+}
+
+.app-shell[data-theme="pine"] .tracker-head {
+  background: #1b342b;
+  border-bottom-color: #2b5244;
+}
+
+.app-shell[data-theme="pine"] .tracker-count {
+  background: #214236;
+  color: #a7f3d0;
+}
+.app-shell[data-theme="pine"] .tracker-count.all-done {
+  background: #16523b;
+  color: #d1fae5;
+}
+
+.app-shell[data-theme="pine"] .bulk-site-btn {
+  background: #194534;
+  border-color: #34d399;
+  color: #a7f3d0;
+}
+.app-shell[data-theme="pine"] .bulk-site-btn.is-all-done {
+  background: #213d32;
+  border-color: #3a6654;
+  color: #ecfdf5;
+  zoom: 1.2;
+  font-family: cambria;
+  padding: 3px 12px 4px 12px;
+}
+
+.app-shell[data-theme="pine"] .account-row {
+  background: #12241d;
+  border-color: #244639;
+}
+.app-shell[data-theme="pine"] .account-row.is-done {
+  background: #193e2e;
+  border-color: #34d399;
+}
+.app-shell[data-theme="pine"] .account-row.is-no-need {
+  background: #3d3018;
+  border-color: #d97706;
+}
+
+.app-shell[data-theme="pine"] .status-btn.not-done {
+  background: #4a2029;
+  border-color: #88384a;
+  color: #fecdd3;
+}
+
+.app-shell[data-theme="pine"] .status-btn.done {
+  background: rgb(74, 234, 74);
+  border-color: #88384a;
+  color: #161213;
+}
+
+.app-shell[data-theme="pine"] .no-need-btn {
+  background: #213d32;
+  border-color: #3a6654;
+  color: #fde68a;
+}
+.app-shell[data-theme="pine"] .no-need-btn.active {
+  background: #d97706;
+  border-color: #f59e0b;
+  color: #ffffff;
+}
+
+.app-shell[data-theme="pine"] .date-input,
+.app-shell[data-theme="pine"] .text-input,
+.app-shell[data-theme="pine"] .pin-input,
+.app-shell[data-theme="pine"] .add-acc-input {
+  background: #10211b;
+  border-color: #346956;
+  color: #ecfdf5;
+}
+
+.app-shell[data-theme="pine"] .date-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+.app-shell[data-theme="pine"] .add-acc-btn {
+  background: #059669;
+  color: #ffffff;
+}
+
+.app-shell[data-theme="pine"] .pin-display-box {
+  background: #12241d;
+  border-color: #34d399;
+}
+.app-shell[data-theme="pine"] .big-pin,
+.app-shell[data-theme="pine"] .pin-label-accent {
+  color: #6ee7b7;
+}
+
+.app-shell[data-theme="pine"] .autobackup-pill {
+  background: #164432;
+  border-color: #34d399;
+  color: #d1fae5;
+}
+.app-shell[data-theme="pine"] .reminder-on {
+  background: #3d3018 !important;
+  border-color: #f59e0b !important;
+  color: #fde68a !important;
+}
+
+.app-shell[data-theme="pine"] .clear-board-btn,
+.app-shell[data-theme="pine"] .btn-danger-soft {
+  background: #4a2029;
+  border-color: #88384a;
+  color: #fecdd3;
+}
+
+.app-shell[data-theme="pine"] .btn-accent-soft {
+  background: #1b4335;
+  border-color: #34d399;
+  color: #d1fae5;
+}
+
+.app-shell[data-theme="pine"] .db-badge.mongo {
+  background: #164432;
+  color: #a7f3d0;
+}
+.app-shell[data-theme="pine"] .db-badge.local {
+  background: #3d3018;
+  color: #fde68a;
+}
+
+.app-shell[data-theme="pine"] .error-banner {
+  background: #4a2029;
+  border-color: #88384a;
+  color: #fecdd3;
+}
+.app-shell[data-theme="pine"] .success-banner {
+  background: #164432;
+  border-color: #34d399;
+  color: #d1fae5;
+}
+
+.app-shell[data-theme="pine"] .arrow-label-btn {
+  background: #162b23;
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+/* Solid Matte Sticky Notes for Forest Pine Dark (Zero Blue, Zero Blur) */
+.app-shell[data-theme="pine"] .sticky-note {
+  border-width: 1.5px;
+}
+.app-shell[data-theme="pine"] .sticky-yellow { background: #3b3116; border-color: #eab308; }
+.app-shell[data-theme="pine"] .sticky-mint   { background: #183a2d; border-color: #34d399; }
+.app-shell[data-theme="pine"] .sticky-sky    { background: #223b35; border-color: #2dd4bf; }
+.app-shell[data-theme="pine"] .sticky-rose   { background: #421f2b; border-color: #fb7185; }
+.app-shell[data-theme="pine"] .sticky-lav    { background: #332242; border-color: #c084fc; }
+.app-shell[data-theme="pine"] .sticky-peach  { background: #42291a; border-color: #fb923c; }
+
+.app-shell[data-theme="pine"] .sticky-title-input { color: #ffffff; }
+.app-shell[data-theme="pine"] .sticky-body-input { color: #ecfdf5; }
+.app-shell[data-theme="pine"] .sticky-tag { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+.app-shell[data-theme="pine"] .sticky-footer {
+  border-top-color: rgba(255, 255, 255, 0.22);
+  color: #a7f3d0;
+}
+.app-shell[data-theme="pine"] .mini-del-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.app-shell[data-theme="pine"] .mini-del-btn:hover {
+  background: #e11d48;
+  color: #ffffff;
+}
+
+.app-shell[data-theme="pine"] input::placeholder,
+.app-shell[data-theme="pine"] textarea::placeholder {
+  color: rgba(167, 243, 208, 0.55);
+}
+
+.app-shell[data-theme="pine"] button:focus-visible,
+.app-shell[data-theme="pine"] input:focus-visible,
+.app-shell[data-theme="pine"] select:focus-visible,
+.app-shell[data-theme="pine"] textarea:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   GLASS DARK THEMES (sunset, aurora, velvet)
+   ========================================================= */
+
+.app-shell[data-theme="sunset"],
+.app-shell[data-theme="aurora"],
+.app-shell[data-theme="velvet"] {
+  --text-main: #ffffff;
+  --text-muted: rgba(255, 245, 250, 0.88);
+  --shadow-md: 0 16px 36px -10px rgba(16, 6, 14, 0.55);
+  --shadow-sticky: 0 14px 28px -8px rgba(16, 6, 14, 0.5);
+  color: var(--text-main);
+}
+
+.app-shell[data-theme="sunset"] {
+  --bg-canvas: #1c0c14;
+  --topbar-solid: #28101c;
+  --dot-color: rgba(254, 205, 211, 0.22);
+  --glass-bg: rgba(44, 18, 31, 0.86);
+  --glass-bg-strong: rgba(38, 15, 27, 0.96);
+  --glass-border: rgba(253, 164, 175, 0.34);
+  --glass-highlight: rgba(254, 215, 170, 0.22);
+  --accent-grad: linear-gradient(135deg, #f43f5e, #f59e0b);
+  --accent-solid: #fda4af;
+  --accent-glow: rgba(244, 63, 94, 0.36);
+  --canvas-aurora:
+    radial-gradient(circle at 12% 16%, rgba(244, 63, 94, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 20%, rgba(245, 158, 11, 0.18), transparent 44%),
+    radial-gradient(circle at 52% 88%, rgba(217, 70, 239, 0.16), transparent 48%);
+}
+
+.app-shell[data-theme="aurora"] {
+  --bg-canvas: #0b1c17;
+  --topbar-solid: #102820;
+  --dot-color: rgba(167, 243, 208, 0.22);
+  --glass-bg: rgba(17, 45, 36, 0.86);
+  --glass-bg-strong: rgba(13, 36, 29, 0.96);
+  --glass-border: rgba(110, 231, 183, 0.34);
+  --glass-highlight: rgba(240, 171, 252, 0.2);
+  --accent-grad: linear-gradient(135deg, #10b981, #e879f9);
+  --accent-solid: #6ee7b7;
+  --accent-glow: rgba(16, 185, 129, 0.34);
+  --canvas-aurora:
+    radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 22%, rgba(232, 121, 249, 0.18), transparent 44%),
+    radial-gradient(circle at 55% 88%, rgba(250, 204, 21, 0.14), transparent 48%);
+}
+
+.app-shell[data-theme="velvet"] {
+  --bg-canvas: #170d21;
+  --topbar-solid: #221330;
+  --dot-color: rgba(245, 208, 254, 0.22);
+  --glass-bg: rgba(41, 23, 56, 0.86);
+  --glass-bg-strong: rgba(34, 18, 47, 0.96);
+  --glass-border: rgba(233, 213, 255, 0.34);
+  --glass-highlight: rgba(253, 186, 116, 0.22);
+  --accent-grad: linear-gradient(135deg, #c084fc, #fb7185, #fbbf24);
+  --accent-solid: #f0abfc;
+  --accent-glow: rgba(192, 132, 252, 0.36);
+  --canvas-aurora:
+    radial-gradient(circle at 16% 18%, rgba(192, 132, 252, 0.22), transparent 44%),
+    radial-gradient(circle at 84% 24%, rgba(251, 113, 133, 0.2), transparent 44%),
+    radial-gradient(circle at 48% 88%, rgba(251, 191, 36, 0.16), transparent 48%);
+}
+
+.app-shell[data-theme="sunset"] .topbar,
+.app-shell[data-theme="aurora"] .topbar,
+.app-shell[data-theme="velvet"] .topbar {
+  background: var(--topbar-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1.5px solid var(--glass-border);
+  box-shadow: 0 4px 20px rgba(14, 4, 12, 0.42);
+  color: var(--text-main);
+}
+
+.app-shell[data-theme="sunset"] .canvas-area,
+.app-shell[data-theme="aurora"] .canvas-area,
+.app-shell[data-theme="velvet"] .canvas-area {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(var(--dot-color) 1.35px, transparent 1.35px),
+    var(--canvas-aurora);
+  background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+.app-shell[data-theme="sunset"] .tracker-grid-view,
+.app-shell[data-theme="aurora"] .tracker-grid-view,
+.app-shell[data-theme="velvet"] .tracker-grid-view {
+  background-color: var(--bg-canvas);
+  background-image: var(--canvas-aurora);
+}
+
+.app-shell[data-theme="sunset"] .left-toolbar,
+.app-shell[data-theme="aurora"] .left-toolbar,
+.app-shell[data-theme="velvet"] .left-toolbar,
+.app-shell[data-theme="sunset"] .style-float-bar,
+.app-shell[data-theme="aurora"] .style-float-bar,
+.app-shell[data-theme="velvet"] .style-float-bar,
+.app-shell[data-theme="sunset"] .control-pill,
+.app-shell[data-theme="aurora"] .control-pill,
+.app-shell[data-theme="velvet"] .control-pill,
+.app-shell[data-theme="sunset"] .hint-toast,
+.app-shell[data-theme="aurora"] .hint-toast,
+.app-shell[data-theme="velvet"] .hint-toast,
+.app-shell[data-theme="sunset"] .empty-board-card,
+.app-shell[data-theme="aurora"] .empty-board-card,
+.app-shell[data-theme="velvet"] .empty-board-card,
+.app-shell[data-theme="sunset"] .tracker-card,
+.app-shell[data-theme="aurora"] .tracker-card,
+.app-shell[data-theme="velvet"] .tracker-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-md);
+  color: var(--text-main);
+}
+
+.app-shell[data-theme="sunset"] .modal-card,
+.app-shell[data-theme="aurora"] .modal-card,
+.app-shell[data-theme="velvet"] .modal-card,
+.app-shell[data-theme="sunset"] .theme-menu-popover,
+.app-shell[data-theme="aurora"] .theme-menu-popover,
+.app-shell[data-theme="velvet"] .theme-menu-popover,
+.app-shell[data-theme="sunset"] .arrow-label-btn,
+.app-shell[data-theme="aurora"] .arrow-label-btn,
+.app-shell[data-theme="velvet"] .arrow-label-btn,
+.app-shell[data-theme="sunset"] .reminder-toast,
+.app-shell[data-theme="aurora"] .reminder-toast,
+.app-shell[data-theme="velvet"] .reminder-toast {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1.5px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 24px 56px rgba(14, 4, 12, 0.7);
+  color: var(--text-main);
+}
+
+.app-shell[data-theme="sunset"] .theme-sample-card,
+.app-shell[data-theme="aurora"] .theme-sample-card,
+.app-shell[data-theme="velvet"] .theme-sample-card {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.app-shell[data-theme="sunset"] .theme-sample-card.active,
+.app-shell[data-theme="aurora"] .theme-sample-card.active,
+.app-shell[data-theme="velvet"] .theme-sample-card.active {
+  border-color: var(--accent-solid);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.app-shell[data-theme="sunset"] .sample-title-row,
+.app-shell[data-theme="aurora"] .sample-title-row,
+.app-shell[data-theme="velvet"] .sample-title-row { color: #ffffff; }
+.app-shell[data-theme="sunset"] .sample-check,
+.app-shell[data-theme="aurora"] .sample-check,
+.app-shell[data-theme="velvet"] .sample-check { color: var(--accent-solid); }
+.app-shell[data-theme="sunset"] .sample-sub,
+.app-shell[data-theme="aurora"] .sample-sub,
+.app-shell[data-theme="velvet"] .sample-sub { color: rgba(255, 244, 250, 0.84); }
+
+.app-shell[data-theme="sunset"] .logo-box,
+.app-shell[data-theme="aurora"] .logo-box,
+.app-shell[data-theme="velvet"] .logo-box,
+.app-shell[data-theme="sunset"] .style-chip.active,
+.app-shell[data-theme="aurora"] .style-chip.active,
+.app-shell[data-theme="velvet"] .style-chip.active,
+.app-shell[data-theme="sunset"] .tool-btn.active,
+.app-shell[data-theme="aurora"] .tool-btn.active,
+.app-shell[data-theme="velvet"] .tool-btn.active,
+.app-shell[data-theme="sunset"] .primary-action,
+.app-shell[data-theme="aurora"] .primary-action,
+.app-shell[data-theme="velvet"] .primary-action,
+.app-shell[data-theme="sunset"] .pin-code-badge,
+.app-shell[data-theme="aurora"] .pin-code-badge,
+.app-shell[data-theme="velvet"] .pin-code-badge,
+.app-shell[data-theme="sunset"] .connect-btn,
+.app-shell[data-theme="aurora"] .connect-btn,
+.app-shell[data-theme="velvet"] .connect-btn,
+.app-shell[data-theme="sunset"] .add-acc-btn,
+.app-shell[data-theme="aurora"] .add-acc-btn,
+.app-shell[data-theme="velvet"] .add-acc-btn {
+  background: var(--accent-grad);
+  color: #ffffff;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+.app-shell[data-theme="sunset"] .segmented,
+.app-shell[data-theme="aurora"] .segmented,
+.app-shell[data-theme="velvet"] .segmented,
+.app-shell[data-theme="sunset"] .pin-tabs,
+.app-shell[data-theme="aurora"] .pin-tabs,
+.app-shell[data-theme="velvet"] .pin-tabs {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--glass-border);
+}
+
+.app-shell[data-theme="sunset"] .seg-btn,
+.app-shell[data-theme="aurora"] .seg-btn,
+.app-shell[data-theme="velvet"] .seg-btn,
+.app-shell[data-theme="sunset"] .pin-tab,
+.app-shell[data-theme="aurora"] .pin-tab,
+.app-shell[data-theme="velvet"] .pin-tab,
+.app-shell[data-theme="sunset"] .tool-btn,
+.app-shell[data-theme="aurora"] .tool-btn,
+.app-shell[data-theme="velvet"] .tool-btn,
+.app-shell[data-theme="sunset"] .style-chip,
+.app-shell[data-theme="aurora"] .style-chip,
+.app-shell[data-theme="velvet"] .style-chip {
+  color: rgba(255, 245, 250, 0.85);
+}
+
+.app-shell[data-theme="sunset"] .seg-btn.active,
+.app-shell[data-theme="aurora"] .seg-btn.active,
+.app-shell[data-theme="velvet"] .seg-btn.active,
+.app-shell[data-theme="sunset"] .pin-tab.active,
+.app-shell[data-theme="aurora"] .pin-tab.active,
+.app-shell[data-theme="velvet"] .pin-tab.active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: var(--glass-border);
+}
+
+.app-shell[data-theme="sunset"] .daily-pill,
+.app-shell[data-theme="aurora"] .daily-pill,
+.app-shell[data-theme="velvet"] .daily-pill,
+.app-shell[data-theme="sunset"] .pin-pill,
+.app-shell[data-theme="aurora"] .pin-pill,
+.app-shell[data-theme="velvet"] .pin-pill,
+.app-shell[data-theme="sunset"] .secondary-action,
+.app-shell[data-theme="aurora"] .secondary-action,
+.app-shell[data-theme="velvet"] .secondary-action,
+.app-shell[data-theme="sunset"] .theme-menu-btn,
+.app-shell[data-theme="aurora"] .theme-menu-btn,
+.app-shell[data-theme="velvet"] .theme-menu-btn,
+.app-shell[data-theme="sunset"] .preset-chip,
+.app-shell[data-theme="aurora"] .preset-chip,
+.app-shell[data-theme="velvet"] .preset-chip,
+.app-shell[data-theme="sunset"] .toggle-row,
+.app-shell[data-theme="aurora"] .toggle-row,
+.app-shell[data-theme="velvet"] .toggle-row {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--glass-border);
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .preset-chip.active,
+.app-shell[data-theme="aurora"] .preset-chip.active,
+.app-shell[data-theme="velvet"] .preset-chip.active {
+  background: var(--accent-grad);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .icon-mini,
+.app-shell[data-theme="aurora"] .icon-mini,
+.app-shell[data-theme="velvet"] .icon-mini,
+.app-shell[data-theme="sunset"] .close-x,
+.app-shell[data-theme="aurora"] .close-x,
+.app-shell[data-theme="velvet"] .close-x {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.app-shell[data-theme="sunset"] .daily-pill.all-complete,
+.app-shell[data-theme="aurora"] .daily-pill.all-complete,
+.app-shell[data-theme="velvet"] .daily-pill.all-complete {
+  background: rgba(16, 185, 129, 0.26);
+  border-color: rgba(110, 231, 183, 0.55);
+}
+
+.app-shell[data-theme="sunset"] .daily-progress-text,
+.app-shell[data-theme="aurora"] .daily-progress-text,
+.app-shell[data-theme="velvet"] .daily-progress-text {
+  color: #6ee7b7;
+}
+
+.app-shell[data-theme="sunset"] .progress-track,
+.app-shell[data-theme="aurora"] .progress-track,
+.app-shell[data-theme="velvet"] .progress-track {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.app-shell[data-theme="sunset"] .tracker-head,
+.app-shell[data-theme="aurora"] .tracker-head,
+.app-shell[data-theme="velvet"] .tracker-head {
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom-color: var(--glass-border);
+}
+
+.app-shell[data-theme="sunset"] .site-name,
+.app-shell[data-theme="aurora"] .site-name,
+.app-shell[data-theme="velvet"] .site-name,
+.app-shell[data-theme="sunset"] .acc-name,
+.app-shell[data-theme="aurora"] .acc-name,
+.app-shell[data-theme="velvet"] .acc-name,
+.app-shell[data-theme="sunset"] .brand-text h1,
+.app-shell[data-theme="aurora"] .brand-text h1,
+.app-shell[data-theme="velvet"] .brand-text h1,
+.app-shell[data-theme="sunset"] .modal-head h2,
+.app-shell[data-theme="aurora"] .modal-head h2,
+.app-shell[data-theme="velvet"] .modal-head h2 {
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .tracker-count,
+.app-shell[data-theme="aurora"] .tracker-count,
+.app-shell[data-theme="velvet"] .tracker-count {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .tracker-count.all-done,
+.app-shell[data-theme="aurora"] .tracker-count.all-done,
+.app-shell[data-theme="velvet"] .tracker-count.all-done,
+.app-shell[data-theme="sunset"] .bulk-site-btn,
+.app-shell[data-theme="aurora"] .bulk-site-btn,
+.app-shell[data-theme="velvet"] .bulk-site-btn,
+.app-shell[data-theme="sunset"] .autobackup-pill,
+.app-shell[data-theme="aurora"] .autobackup-pill,
+.app-shell[data-theme="velvet"] .autobackup-pill {
+  background: rgba(16, 185, 129, 0.26);
+  border-color: rgba(110, 231, 183, 0.5);
+  color: #d1fae5;
+}
+
+.app-shell[data-theme="sunset"] .bulk-site-btn.is-all-done,
+.app-shell[data-theme="aurora"] .bulk-site-btn.is-all-done,
+.app-shell[data-theme="velvet"] .bulk-site-btn.is-all-done {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .account-row,
+.app-shell[data-theme="aurora"] .account-row,
+.app-shell[data-theme="velvet"] .account-row {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.app-shell[data-theme="sunset"] .account-row.is-done,
+.app-shell[data-theme="aurora"] .account-row.is-done,
+.app-shell[data-theme="velvet"] .account-row.is-done {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.app-shell[data-theme="sunset"] .account-row.is-no-need,
+.app-shell[data-theme="aurora"] .account-row.is-no-need,
+.app-shell[data-theme="velvet"] .account-row.is-no-need {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.app-shell[data-theme="sunset"] .status-btn.not-done,
+.app-shell[data-theme="aurora"] .status-btn.not-done,
+.app-shell[data-theme="velvet"] .status-btn.not-done,
+.app-shell[data-theme="sunset"] .btn-danger-soft,
+.app-shell[data-theme="aurora"] .btn-danger-soft,
+.app-shell[data-theme="velvet"] .btn-danger-soft,
+.app-shell[data-theme="sunset"] .clear-board-btn,
+.app-shell[data-theme="aurora"] .clear-board-btn,
+.app-shell[data-theme="velvet"] .clear-board-btn,
+.app-shell[data-theme="sunset"] .error-banner,
+.app-shell[data-theme="aurora"] .error-banner,
+.app-shell[data-theme="velvet"] .error-banner {
+  background: rgba(244, 63, 94, 0.28);
+  border-color: rgba(253, 164, 175, 0.55);
+  color: #ffe4e6;
+}
+
+.app-shell[data-theme="sunset"] .no-need-btn,
+.app-shell[data-theme="aurora"] .no-need-btn,
+.app-shell[data-theme="velvet"] .no-need-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fef3c7;
+}
+
+.app-shell[data-theme="sunset"] .no-need-btn.active,
+.app-shell[data-theme="aurora"] .no-need-btn.active,
+.app-shell[data-theme="velvet"] .no-need-btn.active {
+  background: #f59e0b;
+  border-color: #fbbf24;
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .date-input,
+.app-shell[data-theme="aurora"] .date-input,
+.app-shell[data-theme="velvet"] .date-input,
+.app-shell[data-theme="sunset"] .text-input,
+.app-shell[data-theme="aurora"] .text-input,
+.app-shell[data-theme="velvet"] .text-input,
+.app-shell[data-theme="sunset"] .pin-input,
+.app-shell[data-theme="aurora"] .pin-input,
+.app-shell[data-theme="velvet"] .pin-input,
+.app-shell[data-theme="sunset"] .add-acc-input,
+.app-shell[data-theme="aurora"] .add-acc-input,
+.app-shell[data-theme="velvet"] .add-acc-input {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--glass-border);
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .date-input::-webkit-calendar-picker-indicator,
+.app-shell[data-theme="aurora"] .date-input::-webkit-calendar-picker-indicator,
+.app-shell[data-theme="velvet"] .date-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+.app-shell[data-theme="sunset"] .pin-display-box,
+.app-shell[data-theme="aurora"] .pin-display-box,
+.app-shell[data-theme="velvet"] .pin-display-box {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--glass-border);
+}
+
+.app-shell[data-theme="sunset"] .pin-label-accent,
+.app-shell[data-theme="aurora"] .pin-label-accent,
+.app-shell[data-theme="velvet"] .pin-label-accent { color: var(--accent-solid); }
+.app-shell[data-theme="sunset"] .big-pin,
+.app-shell[data-theme="aurora"] .big-pin,
+.app-shell[data-theme="velvet"] .big-pin { color: #ffffff; }
+
+.app-shell[data-theme="sunset"] .reminder-on,
+.app-shell[data-theme="aurora"] .reminder-on,
+.app-shell[data-theme="velvet"] .reminder-on {
+  background: rgba(251, 191, 36, 0.24) !important;
+  border-color: rgba(253, 224, 71, 0.52) !important;
+  color: #fef3c7 !important;
+}
+
+.app-shell[data-theme="sunset"] .btn-accent-soft,
+.app-shell[data-theme="aurora"] .btn-accent-soft,
+.app-shell[data-theme="velvet"] .btn-accent-soft {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--accent-solid);
+  color: #ffffff;
+}
+
+.app-shell[data-theme="sunset"] .db-badge.mongo,
+.app-shell[data-theme="aurora"] .db-badge.mongo,
+.app-shell[data-theme="velvet"] .db-badge.mongo,
+.app-shell[data-theme="sunset"] .success-banner,
+.app-shell[data-theme="aurora"] .success-banner,
+.app-shell[data-theme="velvet"] .success-banner {
+  background: rgba(16, 185, 129, 0.28);
+  border: 1px solid rgba(110, 231, 183, 0.5);
+  color: #d1fae5;
+}
+
+.app-shell[data-theme="sunset"] .db-badge.local,
+.app-shell[data-theme="aurora"] .db-badge.local,
+.app-shell[data-theme="velvet"] .db-badge.local {
+  background: rgba(245, 158, 11, 0.28);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: #fef3c7;
+}
+
+.app-shell[data-theme="sunset"] .sticky-note,
+.app-shell[data-theme="aurora"] .sticky-note,
+.app-shell[data-theme="velvet"] .sticky-note {
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), var(--shadow-sticky);
+}
+.app-shell[data-theme="sunset"] .sticky-yellow,
+.app-shell[data-theme="aurora"] .sticky-yellow,
+.app-shell[data-theme="velvet"] .sticky-yellow {
+  background: linear-gradient(155deg, rgba(66, 48, 16, 0.92), rgba(46, 32, 12, 0.92));
+  border-color: rgba(250, 204, 21, 0.58);
+}
+.app-shell[data-theme="sunset"] .sticky-mint,
+.app-shell[data-theme="aurora"] .sticky-mint,
+.app-shell[data-theme="velvet"] .sticky-mint {
+  background: linear-gradient(155deg, rgba(16, 54, 40, 0.92), rgba(12, 38, 28, 0.92));
+  border-color: rgba(52, 211, 153, 0.58);
+}
+.app-shell[data-theme="sunset"] .sticky-sky,
+.app-shell[data-theme="aurora"] .sticky-sky,
+.app-shell[data-theme="velvet"] .sticky-sky {
+  background: linear-gradient(155deg, rgba(64, 34, 42, 0.92), rgba(46, 22, 30, 0.92));
+  border-color: rgba(253, 186, 116, 0.58);
+}
+.app-shell[data-theme="sunset"] .sticky-rose,
+.app-shell[data-theme="aurora"] .sticky-rose,
+.app-shell[data-theme="velvet"] .sticky-rose {
+  background: linear-gradient(155deg, rgba(68, 20, 38, 0.92), rgba(48, 14, 28, 0.92));
+  border-color: rgba(251, 113, 133, 0.58);
+}
+.app-shell[data-theme="sunset"] .sticky-lav,
+.app-shell[data-theme="aurora"] .sticky-lav,
+.app-shell[data-theme="velvet"] .sticky-lav {
+  background: linear-gradient(155deg, rgba(50, 24, 68, 0.92), rgba(36, 16, 50, 0.92));
+  border-color: rgba(217, 70, 239, 0.58);
+}
+.app-shell[data-theme="sunset"] .sticky-peach,
+.app-shell[data-theme="aurora"] .sticky-peach,
+.app-shell[data-theme="velvet"] .sticky-peach {
+  background: linear-gradient(155deg, rgba(68, 30, 18, 0.92), rgba(48, 20, 12, 0.92));
+  border-color: rgba(251, 146, 60, 0.58);
+}
+.app-shell[data-theme="sunset"] .sticky-title-input,
+.app-shell[data-theme="aurora"] .sticky-title-input,
+.app-shell[data-theme="velvet"] .sticky-title-input { color: #ffffff; }
+.app-shell[data-theme="sunset"] .sticky-body-input,
+.app-shell[data-theme="aurora"] .sticky-body-input,
+.app-shell[data-theme="velvet"] .sticky-body-input { color: rgba(255, 248, 252, 0.94); }
+.app-shell[data-theme="sunset"] .sticky-tag,
+.app-shell[data-theme="aurora"] .sticky-tag,
+.app-shell[data-theme="velvet"] .sticky-tag { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+.app-shell[data-theme="sunset"] .sticky-footer,
+.app-shell[data-theme="aurora"] .sticky-footer,
+.app-shell[data-theme="velvet"] .sticky-footer { border-top-color: rgba(255, 255, 255, 0.24); color: rgba(255, 245, 250, 0.88); }
+.app-shell[data-theme="sunset"] .mini-del-btn,
+.app-shell[data-theme="aurora"] .mini-del-btn,
+.app-shell[data-theme="velvet"] .mini-del-btn { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+.app-shell[data-theme="sunset"] .mini-del-btn:hover,
+.app-shell[data-theme="aurora"] .mini-del-btn:hover,
+.app-shell[data-theme="velvet"] .mini-del-btn:hover { background: #f43f5e; color: #ffffff; }
+
+.app-shell[data-theme="sunset"] input::placeholder,
+.app-shell[data-theme="aurora"] input::placeholder,
+.app-shell[data-theme="velvet"] input::placeholder,
+.app-shell[data-theme="sunset"] textarea::placeholder,
+.app-shell[data-theme="aurora"] textarea::placeholder,
+.app-shell[data-theme="velvet"] textarea::placeholder {
+  color: rgba(255, 244, 250, 0.62);
+}
+
+.app-shell[data-theme="sunset"] button:focus-visible,
+.app-shell[data-theme="aurora"] button:focus-visible,
+.app-shell[data-theme="velvet"] button:focus-visible,
+.app-shell[data-theme="sunset"] input:focus-visible,
+.app-shell[data-theme="aurora"] input:focus-visible,
+.app-shell[data-theme="velvet"] input:focus-visible,
+.app-shell[data-theme="sunset"] select:focus-visible,
+.app-shell[data-theme="aurora"] select:focus-visible,
+.app-shell[data-theme="velvet"] select:focus-visible,
+.app-shell[data-theme="sunset"] textarea:focus-visible,
+.app-shell[data-theme="aurora"] textarea:focus-visible,
+.app-shell[data-theme="velvet"] textarea:focus-visible {
+  outline: 2px solid var(--accent-solid);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .hint-toast {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
-  .style-float-bar, .hint-toast, .miro-cursor-follower {
+  .style-float-bar, .miro-cursor-follower {
     display: none !important;
   }
   .left-toolbar {

@@ -54,10 +54,12 @@ export default function StickyNoteCard({
       e.target.tagName === 'INPUT' ||
       e.target.tagName === 'TEXTAREA'
     ) {
+      e.stopPropagation();
       return;
     }
 
     e.preventDefault();
+    e.stopPropagation();
     draggingRef.current = true;
     const startX = e.clientX;
     const startY = e.clientY;

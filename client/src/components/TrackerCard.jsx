@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 
+export function normalizeStatus(val) {
+  if (val === true || val === "done") return "done";
+  if (val === "no_need") return "no_need";
+  return "not_done";
+}
+
 export default function TrackerCard({
   tracker,
   dailyMap,
@@ -23,7 +29,14 @@ export default function TrackerCard({
   const [showAddAcc, setShowAddAcc] = useState(false);
 
   const accounts = tracker.accounts || [];
-  const doneCount = accounts.filter((a) => Boolean(dailyMap?.[a.id])).length;
+  const doneCount = accounts.filter(
+    (a) => normalizeStatus(dailyMap?.[a.id]) === "done"
+  ).length;
+  const noNeedCount = accounts.filter(
+    (a) => normalizeStatus(dailyMap?.[a.id]) === "no_need"
+  ).length;
+  const allResolved =
+    accounts.length > 0 && doneCount + noNeedCount === accounts.length;
   const allDone = accounts.length > 0 && doneCount === accounts.length;
 
   useEffect(() => {
@@ -44,10 +57,12 @@ export default function TrackerCard({
     }
 
     if (e.target.closest("button") || e.target.tagName === "INPUT") {
+      e.stopPropagation();
       return;
     }
 
     e.preventDefault();
+    e.stopPropagation();
     draggingRef.current = true;
     const startX = e.clientX;
     const startY = e.clientY;
@@ -119,20 +134,20 @@ export default function TrackerCard({
               onClick={() =>
                 onToggleBulk(
                   accounts.map((a) => a.id),
-                  !allDone,
+                  allDone ? "not_done" : "done"
                 )
               }
             >
               {allDone ? "↺ Reset" : "✓ All Done"}
             </button>
           )}
-          <span className={`tracker-count ${allDone ? "all-done" : ""}`}>
-            {doneCount} / {accounts.length}
+          <span className={`tracker-count ${allResolved ? "all-done" : ""}`}>
+            {doneCount} / {accounts.length - noNeedCount}
           </span>
 
           <button
             type="button"
-            className="mini-del-btn"
+            className="mini-del-btn b2"
             title="Add another account to this site"
             onClick={() => setShowAddAcc((v) => !v)}
           >
@@ -151,11 +166,15 @@ export default function TrackerCard({
 
       <div className="account-list">
         {accounts.map((acc) => {
-          const isDone = Boolean(dailyMap?.[acc.id]);
+          const status = normalizeStatus(dailyMap?.[acc.id]);
+          const isDone = status === "done";
+          const isNoNeed = status === "no_need";
           return (
             <div
               key={acc.id}
-              className={`account-row ${isDone ? "is-done" : ""}`}
+              className={`account-row ${isDone ? "is-done" : ""} ${
+                isNoNeed ? "is-no-need" : ""
+              }`}
             >
               <div className="acc-meta">
                 <span className="acc-name">{acc.label}</span>
@@ -167,10 +186,28 @@ export default function TrackerCard({
               <div className="acc-actions">
                 <button
                   type="button"
-                  className={`status-btn ${isDone ? "done" : "not-done"}`}
-                  onClick={() => onToggleAccount(acc.id, !isDone)}
+                  className={`status-btn ${
+                    isDone ? "done" : "not-done"
+                  }`}
+                  onClick={() =>
+                    onToggleAccount(acc.id, isDone ? "not_done" : "done")
+                  }
                 >
                   {isDone ? "✓ Done" : "○ Not Done"}
+                </button>
+                <button
+                  type="button"
+                  className={`no-need-btn ${isNoNeed ? "active" : ""}`}
+                  title={
+                    isNoNeed
+                      ? "Switch back to Not Done"
+                      : "Skip today without breaking streak"
+                  }
+                  onClick={() =>
+                    onToggleAccount(acc.id, isNoNeed ? "not_done" : "no_need")
+                  }
+                >
+                  {isNoNeed ? "— No Need" : "No Need"}
                 </button>
                 {accounts.length > 1 && (
                   <button

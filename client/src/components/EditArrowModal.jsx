@@ -42,11 +42,7 @@ export default function EditArrowModal({ arrow, onClose, onSave, onDelete }) {
               <button
                 key={c}
                 type="button"
-                className="preset-chip"
-                style={{
-                  background: colorKey === c ? '#eef2ff' : undefined,
-                  borderColor: colorKey === c ? '#4f46e5' : undefined,
-                }}
+                className={`preset-chip ${colorKey === c ? 'active' : ''}`}
                 onClick={() => setColorKey(c)}
               >
                 {c}
@@ -64,11 +60,7 @@ export default function EditArrowModal({ arrow, onClose, onSave, onDelete }) {
               <button
                 key={s.id}
                 type="button"
-                className="preset-chip"
-                style={{
-                  background: style === s.id ? '#eef2ff' : undefined,
-                  borderColor: style === s.id ? '#4f46e5' : undefined,
-                }}
+                className={`preset-chip ${style === s.id ? 'active' : ''}`}
                 onClick={() => setStyle(s.id)}
               >
                 {s.text}
@@ -97,8 +89,7 @@ export default function EditArrowModal({ arrow, onClose, onSave, onDelete }) {
           <div style={{ display: 'flex', gap: 10 }}>
             <button
               type="button"
-              className="secondary-action"
-              style={{ color: '#b91c1c', borderColor: '#fecaca' }}
+              className="secondary-action btn-danger-soft"
               onClick={async () => {
                 await onDelete(arrow.id);
                 onClose();

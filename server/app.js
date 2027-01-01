@@ -69,6 +69,15 @@ app.post('/api/workspace/:pin/backup', async (req, res) => {
     const source = await findWorkspaceByPin(sourcePin);
     if (!source) return res.status(404).json({ error: 'Source workspace not found.' });
 
+    const isSourceEmpty =
+      (!source.notes || source.notes.length === 0) &&
+      (!source.trackers || source.trackers.length === 0);
+
+    // Safe Mode protection: auto-backup never overwrites a backup with an empty/cleared board
+    if (req.body?.safeMode && isSourceEmpty) {
+      return res.json({ ok: true, skippedEmpty: true, backupPin });
+    }
+
     // Create backup workspace if it doesn't exist yet
     const existingBackup = await findWorkspaceByPin(backupPin);
     if (!existingBackup) {
@@ -86,6 +95,27 @@ app.post('/api/workspace/:pin/backup', async (req, res) => {
     res.json({ ok: true, backupPin: saved.pin });
   } catch (err) {
     res.status(500).json({ error: err.message || 'Backup failed' });
+  }
+});
+
+// Restore full workspace snapshot (used by Undo / Redo across devices)
+app.put('/api/workspace/:pin/snapshot', async (req, res) => {
+  try {
+    const { notes, arrows, trackers, dailyLogs } = req.body || {};
+    if (!Array.isArray(notes) || !Array.isArray(arrows) || !Array.isArray(trackers)) {
+      return res.status(400).json({ error: 'Valid notes, arrows, and trackers arrays required.' });
+    }
+    const updated = await saveWorkspace(req.params.pin, (ws) => {
+      ws.notes = notes;
+      ws.arrows = arrows;
+      ws.trackers = trackers;
+      ws.dailyLogs = dailyLogs && typeof dailyLogs === 'object' ? dailyLogs : {};
+      return ws;
+    });
+    if (!updated) return res.status(404).json({ error: 'Workspace not found' });
+    res.json({ workspace: updated });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to restore snapshot' });
   }
 });
 
@@ -391,12 +421,24 @@ app.delete('/api/workspace/:pin/trackers/:trackerId/accounts/:accountId', async 
   }
 });
 
-// Toggle Done / Not Done for an account on a given date (YYYY-MM-DD)
+function resolveLogValue(body) {
+  const { status, done } = body || {};
+  if (status === 'done' || status === 'not_done' || status === 'no_need') {
+    return status === 'done' ? true : status === 'not_done' ? false : 'no_need';
+  }
+  if (typeof done === 'boolean') return done;
+  return null;
+}
+
+// Toggle Done / Not Done / No Need for an account on a given date (YYYY-MM-DD)
 app.patch('/api/workspace/:pin/toggle', async (req, res) => {
   try {
-    const { date, accountId, done } = req.body || {};
-    if (!date || !accountId || typeof done !== 'boolean') {
-      return res.status(400).json({ error: 'date, accountId, and boolean done are required.' });
+    const { date, accountId } = req.body || {};
+    const val = resolveLogValue(req.body);
+    if (!date || !accountId || val === null) {
+      return res
+        .status(400)
+        .json({ error: 'date, accountId, and status (or boolean done) are required.' });
     }
     const updated = await saveWorkspace(req.params.pin, (ws) => {
       if (!ws.dailyLogs || typeof ws.dailyLogs !== 'object') {
@@ -405,7 +447,7 @@ app.patch('/api/workspace/:pin/toggle', async (req, res) => {
       if (!ws.dailyLogs[date] || typeof ws.dailyLogs[date] !== 'object') {
         ws.dailyLogs[date] = {};
       }
-      ws.dailyLogs[date][accountId] = done;
+      ws.dailyLogs[date][accountId] = val;
       return ws;
     });
     if (!updated) return res.status(404).json({ error: 'Workspace not found' });
@@ -415,14 +457,15 @@ app.patch('/api/workspace/:pin/toggle', async (req, res) => {
   }
 });
 
-// Toggle Done / Not Done for multiple accounts at once (per-platform or all platforms)
+// Toggle Done / Not Done / No Need for multiple accounts at once (per-platform or all platforms)
 app.patch('/api/workspace/:pin/toggle-bulk', async (req, res) => {
   try {
-    const { date, accountIds, done } = req.body || {};
-    if (!date || !Array.isArray(accountIds) || typeof done !== 'boolean') {
+    const { date, accountIds } = req.body || {};
+    const val = resolveLogValue(req.body);
+    if (!date || !Array.isArray(accountIds) || val === null) {
       return res
         .status(400)
-        .json({ error: 'date, accountIds array, and boolean done are required.' });
+        .json({ error: 'date, accountIds array, and status (or boolean done) are required.' });
     }
     const updated = await saveWorkspace(req.params.pin, (ws) => {
       if (!ws.dailyLogs || typeof ws.dailyLogs !== 'object') {
@@ -432,7 +475,7 @@ app.patch('/api/workspace/:pin/toggle-bulk', async (req, res) => {
         ws.dailyLogs[date] = {};
       }
       accountIds.forEach((id) => {
-        if (id) ws.dailyLogs[date][id] = done;
+        if (id) ws.dailyLogs[date][id] = val;
       });
       return ws;
     });

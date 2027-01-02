@@ -56,6 +56,7 @@ input, textarea {
 
 .app-shell {
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1517,15 +1518,17 @@ textarea:focus-visible {
   top: calc(100% + 8px);
   right: 0;
   width: 368px;
-  max-width: 92vw;
-  max-height: 78vh;
+  max-width: calc(100vw - 24px);
+  max-height: min(76vh, 580px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: #ffffff;
   border: 1.5px solid var(--border);
   border-radius: 16px;
   padding: 12px;
   box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.28);
-  z-index: 120;
+  z-index: 250;
 }
 
 .theme-menu-heading {
@@ -2763,21 +2766,115 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* Compact Laptop Alignment (prevents awkward 2-row wrapping on 1100px–1380px screens) */
+@media (max-width: 1380px) {
+  .topbar {
+    padding: 7px 12px;
+    gap: 8px;
+  }
+  .topbar-center,
+  .topbar-right {
+    gap: 6px;
+  }
+  .seg-btn {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .daily-pill,
+  .pin-pill,
+  .theme-menu-btn,
+  .connect-btn,
+  .autobackup-pill {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+  .progress-track {
+    width: 44px;
+  }
+}
+
+/* Tablet / Wrapped Header Balance */
+@media (max-width: 1100px) {
+  .topbar {
+    justify-content: center;
+  }
+  .brand {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .topbar-center,
+  .topbar-right {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 960px) {
   .hint-toast {
     display: none;
   }
 }
 
+/* Mobile Layout + Full 8-Theme Centered Scrollable Sheet */
 @media (max-width: 768px) {
-  .style-float-bar, .miro-cursor-follower {
+  .style-float-bar,
+  .miro-cursor-follower {
     display: none !important;
   }
+
+  .topbar {
+    padding: 8px 10px;
+    gap: 7px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .topbar-center,
+  .topbar-right {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .daily-pill {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
   .left-toolbar {
     left: 8px;
     padding: 7px 5px;
   }
+
   .tracker-grid-view {
-    padding: 16px 14px 40px;
+    padding: 14px 12px 36px;
+  }
+
+  .grid-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  /* Fix Theme Popover on Mobile: fixed centered sheet so all 8 themes fit & scroll cleanly */
+  .theme-menu-popover {
+    position: fixed;
+    top: 50%;
+    left: 12px;
+    right: 12px;
+    transform: translateY(-50%);
+    width: auto;
+    max-width: none;
+    max-height: 82dvh;
+    padding: 12px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.55);
+  }
+
+  .sample-canvas {
+    height: 58px;
   }
 }

@@ -2766,6 +2766,20 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+
+.connect-label-short {
+  display: none;
+}
+
+.reminder-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+
 /* Compact Laptop Alignment (prevents awkward 2-row wrapping on 1100px–1380px screens) */
 @media (max-width: 1380px) {
   .topbar {
@@ -2822,28 +2836,142 @@ textarea:focus-visible {
     display: none !important;
   }
 
+  /* Slim 2-row Mobile Header */
   .topbar {
-    padding: 8px 10px;
-    gap: 7px;
+    min-height: auto;
+    padding: 6px 8px;
+    gap: 5px;
+    justify-content: space-between;
+  }
+
+  .brand {
+    gap: 6px;
+    width: auto;
+  }
+
+  .logo-box {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+
+  .brand-text h1 {
+    font-size: 13.5px;
+    gap: 4px;
+  }
+
+  .db-badge {
+    font-size: 8.5px;
+    padding: 1px 5px;
   }
 
   .brand-sub {
     display: none;
   }
 
-  .topbar-center,
   .topbar-right {
-    justify-content: center;
-    gap: 6px;
+    width: auto;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+
+  /* Icon-only Theme & Reminder buttons on mobile */
+  .btn-label-desktop,
+  .theme-caret,
+  .connect-label-full {
+    display: none;
+  }
+
+  .connect-label-short {
+    display: inline;
+  }
+
+  .theme-menu-btn,
+  .reminder-btn {
+    padding: 4px 7px;
+    font-size: 13px;
+    border-radius: 8px;
+    gap: 4px;
+    min-height: 28px;
+  }
+
+  .theme-swatch {
+    width: 10px;
+    height: 10px;
+  }
+
+  .pin-pill {
+    padding: 3px 6px;
+    font-size: 10.5px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+
+  .pin-code-badge {
+    padding: 1px 5px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .connect-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 8px;
+    gap: 4px;
+    min-height: 28px;
+  }
+
+  .connect-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .autobackup-pill,
+  .clear-board-btn {
+    padding: 4px 6px;
+    font-size: 10.5px;
+    border-radius: 8px;
+  }
+
+  /* Compact Row 2: View Switcher + Daily Pill */
+  .topbar-center {
+    width: 100%;
+    gap: 5px;
+    justify-content: space-between;
+  }
+
+  .segmented {
+    padding: 2px;
+    border-radius: 8px;
+  }
+
+  .seg-btn {
+    padding: 4px 8px;
+    font-size: 11px;
   }
 
   .daily-pill {
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-    white-space: normal;
-    gap: 6px;
-    padding: 6px 8px;
+    flex: 1;
+    width: auto;
+    justify-content: space-between;
+    padding: 3px 7px;
+    gap: 5px;
+    font-size: 10.5px;
+    border-radius: 8px;
+  }
+
+  .date-input {
+    font-size: 10.5px;
+    padding: 2px 4px;
+  }
+
+  .progress-track {
+    display: none;
+  }
+
+  .bulk-global-btn {
+    padding: 2px 6px;
+    font-size: 10.5px;
   }
 
   .left-toolbar {
@@ -2860,7 +2988,7 @@ textarea:focus-visible {
     gap: 14px;
   }
 
-  /* Fix Theme Popover on Mobile: fixed centered sheet so all 8 themes fit & scroll cleanly */
+  /* Centered scrollable 8-theme sheet on mobile */
   .theme-menu-popover {
     position: fixed;
     top: 50%;

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { EXTRA_BADGE_BACKGROUNDS, matchSiteStyle } from "./AddTrackerModal";
 
 export function normalizeStatus(val) {
   if (val === true || val === "done") return "done";
@@ -21,12 +22,19 @@ export default function TrackerCard({
   onAddAccount,
   onDeleteAccount,
   onDeleteTracker,
+  onUpdateTracker,
   onMeasure,
 }) {
   const cardRef = useRef(null);
   const draggingRef = useRef(false);
   const [newAccLabel, setNewAccLabel] = useState("");
   const [showAddAcc, setShowAddAcc] = useState(false);
+  const [editingTask, setEditingTask] = useState(false);
+  const [taskDraft, setTaskDraft] = useState(tracker.taskTitle || "Daily Task");
+
+  useEffect(() => {
+    setTaskDraft(tracker.taskTitle || "Daily Task");
+  }, [tracker.taskTitle]);
 
   const accounts = tracker.accounts || [];
   const doneCount = accounts.filter(
@@ -46,7 +54,7 @@ export default function TrackerCard({
         h: cardRef.current.offsetHeight,
       });
     }
-  }, [tracker.id, accounts.length, showAddAcc, isStatic]);
+  }, [tracker.id, accounts.length, showAddAcc, editingTask, isStatic]);
 
   function handlePointerDown(e) {
     if (isStatic) return;
@@ -56,7 +64,11 @@ export default function TrackerCard({
       return;
     }
 
-    if (e.target.closest("button") || e.target.tagName === "INPUT") {
+    if (
+      e.target.closest("button") ||
+      e.target.closest(".site-task-editable") ||
+      e.target.tagName === "INPUT"
+    ) {
       e.stopPropagation();
       return;
     }
@@ -99,6 +111,31 @@ export default function TrackerCard({
     setShowAddAcc(false);
   }
 
+  function saveTaskTitle() {
+    setEditingTask(false);
+    const clean = taskDraft.trim() || "Daily Task";
+    setTaskDraft(clean);
+    if (clean !== (tracker.taskTitle || "Daily Task") && onUpdateTracker) {
+      onUpdateTracker(tracker.id, { taskTitle: clean });
+    }
+  }
+
+  const autoMatch = matchSiteStyle(tracker.siteName);
+  const resolvedBadgeColor =
+    autoMatch?.badgeColor || tracker.badgeColor || "amber";
+  const resolvedShortCode =
+    autoMatch?.shortCode ||
+    tracker.shortCode ||
+    tracker.siteName.slice(0, 2).toUpperCase();
+
+  const isHexColor = resolvedBadgeColor.startsWith("#");
+  const customBg = isHexColor
+    ? resolvedBadgeColor
+    : EXTRA_BADGE_BACKGROUNDS[resolvedBadgeColor];
+  const badgeClass = customBg
+    ? "site-badge"
+    : `site-badge badge-${resolvedBadgeColor}`;
+
   return (
     <div
       ref={cardRef}
@@ -112,12 +149,42 @@ export default function TrackerCard({
     >
       <div className="tracker-head">
         <div className="site-info">
-          <div className={`site-badge badge-${tracker.badgeColor || "amber"}`}>
-            {tracker.shortCode || tracker.siteName.slice(0, 2).toUpperCase()}
+          <div
+            className={badgeClass}
+            style={customBg ? { background: customBg } : undefined}
+          >
+            {resolvedShortCode}
           </div>
           <div>
             <div className="site-name">{tracker.siteName}</div>
-            <div className="site-task">{tracker.taskTitle || "Daily Task"}</div>
+            {editingTask ? (
+              <input
+                className="site-task-input"
+                value={taskDraft}
+                autoFocus
+                onChange={(e) => setTaskDraft(e.target.value)}
+                onBlur={saveTaskTitle}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") saveTaskTitle();
+                  if (e.key === "Escape") {
+                    setTaskDraft(tracker.taskTitle || "Daily Task");
+                    setEditingTask(false);
+                  }
+                }}
+              />
+            ) : (
+              <div
+                className="site-task site-task-editable"
+                title="Click to edit daily task label"
+                onClick={() => {
+                  setTaskDraft(tracker.taskTitle || "Daily Task");
+                  setEditingTask(true);
+                }}
+              >
+                {tracker.taskTitle || "Daily Task"}{" "}
+                <span className="task-edit-icon">✎</span>
+              </div>
+            )}
           </div>
         </div>
 

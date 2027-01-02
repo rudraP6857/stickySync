@@ -2,6 +2,13 @@ import React, { useMemo } from 'react';
 
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#f43f5e'];
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function formatDisplayDate(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 export default function CelebrationOverlay({ visible, date, total, onDismiss }) {
   const pieces = useMemo(() => {
     return Array.from({ length: 48 }, (_, i) => {
@@ -42,7 +49,7 @@ export default function CelebrationOverlay({ visible, date, total, onDismiss }) 
       <div className="celebration-banner" role="status">
         <div className="celebration-icon">🎉</div>
         <div className="celebration-text">
-          <strong>All Tasks Done for {date}!</strong>
+        <strong>All Tasks Done for {formatDisplayDate(date)}</strong>
           <span>
             {total} / {total} completed — great job keeping your streak alive across devices.
           </span>

@@ -103,6 +103,27 @@ function getLocalDateKey() {
   return `${y}-${m}-${d}`;
 }
 
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function formatDisplayDate(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || "";
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 function getCurrentHHMM() {
   const now = new Date();
   const h = String(now.getHours()).padStart(2, "0");
@@ -163,7 +184,7 @@ export default function App() {
   const [showReminderModal, setShowReminderModal] = useState(false);
   const [inAppReminderBanner, setInAppReminderBanner] = useState("");
 
-  // Canvas Theme (Original Light + Solid Non-Glass Themes)
+  // Canvas Theme (Original Light + Solid Non-Glass + Glass Dark Themes)
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem(THEME_KEY);
     return saved && VALID_THEME_IDS.has(saved) ? saved : "light";
@@ -179,6 +200,12 @@ export default function App() {
     localStorage.setItem(THEME_KEY, theme);
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     if (!showThemeMenu) return undefined;
@@ -384,8 +411,8 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [showCelebration]);
 
-  // Daily Browser Notification / Reminder Checker
-  const fireReminderNotification = useCallback((count) => {
+  // System Notification + In-App Reminder Checker
+  const fireReminderNotification = useCallback(async (count) => {
     const text =
       count > 0
         ? `You still have ${count} task${count > 1 ? "s" : ""} Not Done today!`
@@ -393,17 +420,39 @@ export default function App() {
     setInAppReminderBanner(text);
 
     if (
-      typeof Notification !== "undefined" &&
-      Notification.permission === "granted"
+      typeof Notification === "undefined" ||
+      Notification.permission !== "granted"
     ) {
-      try {
-        new Notification("StickySync Daily Reminder", {
-          body: text,
-          tag: "stickysync-daily-reminder",
-        });
-      } catch {
-        // ignore notification constructor errors on mobile browsers
+      return;
+    }
+
+    const options = {
+      body: text,
+      tag: "stickysync-daily-reminder",
+      renotify: true,
+      requireInteraction: true,
+    };
+
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification("StickySync Daily Reminder", options);
+          return;
+        }
       }
+    } catch {
+      // Fall back to Window Notification below
+    }
+
+    try {
+      const n = new Notification("StickySync Daily Reminder", options);
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+    } catch {
+      // ignore if browser blocks Window Notification constructor
     }
   }, []);
 
@@ -752,6 +801,13 @@ export default function App() {
     await runSyncAction(() => api.deleteTracker(workspace.pin, trackerId));
   }
 
+  async function handleUpdateTracker(trackerId, patch) {
+    pushUndoSnapshot(workspace);
+    await runSyncAction(() =>
+      api.updateTracker(workspace.pin, trackerId, patch),
+    );
+  }
+
   // Keyboard Shortcuts (Undo/Redo, Add Note, Add Tracker, Connect, View Toggle, Zoom, Esc)
   useEffect(() => {
     function onKeyDown(e) {
@@ -1021,7 +1077,7 @@ export default function App() {
             </svg>
           </div>
           <div className="brand-text">
-            <h1>
+            <h1 className="logo">
               StickySync
               {/* <span className={`db-badge ${dbMode === 'mongodb' ? 'mongo' : 'local'}`}>
                 {dbMode === 'mongodb' ? 'MongoDB' : 'Local Preview'}
@@ -1062,12 +1118,16 @@ export default function App() {
               onChange={(e) => setSelectedDate(e.target.value)}
               title="Select date to track or review"
             />
-            <div className="progress-track">
-              <div
-                className="progress-fill"
-                style={{ width: `${progress.pct}%` }}
-              />
-            </div>
+
+            {!progress.allComplete && (
+              <div className="progress-track">
+                <div
+                  className="progress-fill"
+                  style={{ width: `${progress.pct}%` }}
+                />
+              </div>
+            )}
+
             <span className="daily-progress-text">
               {progress.allComplete
                 ? `🎉 ${progress.done} / ${progress.effectiveTotal} All Done!`
@@ -1075,22 +1135,6 @@ export default function App() {
                   ? `${progress.done} / ${progress.effectiveTotal} (${progress.noNeed} No Need)`
                   : `${progress.done} / ${progress.total} Done`}
             </span>
-            {progress.total > 0 && (
-              <button
-                type="button"
-                className={`bulk-global-btn ${
-                  progress.notDone === 0 ? "is-all-done" : ""
-                }`}
-                onClick={handleToggleAllPlatforms}
-                title={
-                  progress.notDone === 0
-                    ? "Reset all platforms to Not Done"
-                    : "Mark ALL platforms Done in 1 click"
-                }
-              >
-                {progress.notDone === 0 ? "↺ Reset All" : "✓ All Done"}
-              </button>
-            )}
           </div>
         </div>
 
@@ -1504,6 +1548,7 @@ export default function App() {
                     onAddAccount={handleAddAccount}
                     onDeleteAccount={handleDeleteAccount}
                     onDeleteTracker={handleDeleteTracker}
+                    onUpdateTracker={handleUpdateTracker}
                     onMeasure={handleMeasure}
                   />
                 ))}
@@ -1612,11 +1657,11 @@ export default function App() {
             <div className="grid-header">
               <div>
                 <h2 style={{ fontSize: 20, fontWeight: 750 }}>
-                  Daily Trackers for {selectedDate}
+                  Daily Trackers for {formatDisplayDate(selectedDate)}
                 </h2>
                 <p style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>
-                  Synced via PIN <strong>{workspace.pin}</strong> — mark Done,
-                  Not Done, or No Need from any device.
+                  Synced via PIN <strong>{workspace.pin}</strong> — Track from
+                  any device.
                 </p>
               </div>
               <div
@@ -1638,7 +1683,7 @@ export default function App() {
                   >
                     {progress.notDone === 0
                       ? "↺ Mark All Not Done"
-                      : "✓ Mark All Platforms Done"}
+                      : "✓ Mark All Done"}
                   </button>
                 )}
                 <button
@@ -1664,6 +1709,7 @@ export default function App() {
                   onAddAccount={handleAddAccount}
                   onDeleteAccount={handleDeleteAccount}
                   onDeleteTracker={handleDeleteTracker}
+                  onUpdateTracker={handleUpdateTracker}
                 />
               ))}
             </div>

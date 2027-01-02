@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export default function ReminderModal({
   reminder,
@@ -13,42 +13,75 @@ export default function ReminderModal({
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   );
   const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (typeof Notification !== 'undefined') {
+      setPermStatus(Notification.permission);
+    }
+  }, []);
+
+  async function ensurePermission() {
+    if (typeof Notification === 'undefined') {
+      setPermStatus('unsupported');
+      return 'unsupported';
+    }
+    let current = Notification.permission;
+    if (current === 'default') {
+      try {
+        current = await Notification.requestPermission();
+      } catch {
+        current = Notification.permission;
+      }
+    }
+    setPermStatus(current);
+    return current;
+  }
 
   async function handleSave(e) {
     e.preventDefault();
     setMsg('');
-    if (enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try {
-        const res = await Notification.requestPermission();
-        setPermStatus(res);
-      } catch {
-        // ignore permission error
+    setBusy(true);
+    try {
+      const currentPerm = enabled ? await ensurePermission() : permStatus;
+      const timeChanged = (reminder?.time || '21:00') !== time;
+
+      onSaveReminder({
+        enabled,
+        time,
+        lastNotifiedDate: timeChanged ? '' : reminder?.lastNotifiedDate || '',
+      });
+
+      if (!enabled) {
+        setMsg('Daily reminder turned off.');
+      } else if (currentPerm === 'granted') {
+        setMsg(
+          `System reminder saved for ${time} daily (fires if any tasks are still Not Done).`
+        );
+      } else {
+        setMsg(
+          `Reminder saved for ${time} (in-app popup active; browser permission is "${currentPerm}").`
+        );
       }
+    } finally {
+      setBusy(false);
     }
-    onSaveReminder({
-      enabled,
-      time,
-      lastNotifiedDate: reminder?.lastNotifiedDate || '',
-    });
-    setMsg(
-      enabled
-        ? `Reminder saved for ${time} daily (fires if any tasks are still Not Done).`
-        : 'Daily reminder turned off.'
-    );
   }
 
   async function handleTest() {
     setMsg('');
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try {
-        const res = await Notification.requestPermission();
-        setPermStatus(res);
-      } catch {
-        // ignore
-      }
+    setBusy(true);
+    try {
+      const currentPerm = await ensurePermission();
+      await onTestNotify();
+      setMsg(
+        currentPerm === 'granted'
+          ? 'System notification sent! Check your device notification tray.'
+          : `Permission is "${currentPerm}" — only the in-app popup ran. Allow notifications in browser site settings for system alerts.`
+      );
+    } finally {
+      setBusy(false);
     }
-    onTestNotify();
-    setMsg('Test reminder triggered!');
   }
 
   return (
@@ -67,7 +100,7 @@ export default function ReminderModal({
         </div>
 
         <p className="modal-desc" style={{ marginBottom: 14 }}>
-          Get a local browser reminder at your chosen time if any accounts are still{' '}
+          Get a system notification at your chosen time if any accounts are still{' '}
           <strong>Not Done</strong> for today. (Tasks marked <strong>No Need</strong> won&apos;t
           trigger it. Currently <strong>{pendingCount}</strong> pending today.)
         </p>
@@ -94,9 +127,9 @@ export default function ReminderModal({
           />
 
           <div className="modal-subnote">
-            Browser permission: <strong>{permStatus}</strong>
+            System permission: <strong>{permStatus}</strong>
             {permStatus === 'denied' &&
-              ' (Allow notifications in browser site settings, or rely on the in-app banner.)'}
+              ' (Allow notifications in browser site settings to receive OS alerts.)'}
           </div>
 
           <div style={{ display: 'flex', gap: 8 }}>
@@ -104,12 +137,18 @@ export default function ReminderModal({
               type="button"
               className="secondary-action"
               onClick={handleTest}
+              disabled={busy}
               style={{ whiteSpace: 'nowrap' }}
             >
               🔔 Test Now
             </button>
-            <button type="submit" className="primary-action" style={{ flex: 1 }}>
-              Save Reminder
+            <button
+              type="submit"
+              className="primary-action"
+              disabled={busy}
+              style={{ flex: 1 }}
+            >
+              {busy ? 'Saving...' : 'Save Reminder'}
             </button>
           </div>
         </form>

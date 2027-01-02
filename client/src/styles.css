@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Edu+QLD+Hand:wght@400..700&family=Merriweather:wght@400;700&family=Nunito:wght@400;500;600;700;800&display=swap');
+
 :root {
   --bg-canvas: #f6f8fc;
   --dot-color: #d4dae8;
@@ -17,7 +19,13 @@
   --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
   --shadow-sticky: 0 12px 24px -6px rgba(15, 23, 42, 0.14), 0 4px 8px -2px rgba(15, 23, 42, 0.06);
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+
+  /* Typography Pairing */
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Merriweather", Georgia, "Times New Roman", serif;
+  --font-comic: "Comic Neue", "Nunito", cursive, sans-serif;
+  --font-hand: "Edu QLD Hand", "Comic Neue", cursive, sans-serif;
+  --font: var(--font-sans);
 
   /* Stylish Miro Designer Cursors */
   --cursor-miro-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%234338ca'/%3E%3C/linearGradient%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='150%25' height='150%25'%3E%3CfeDropShadow dx='1' dy='2' stdDeviation='1.4' flood-color='%231e1b4b' flood-opacity='0.35'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5.5 3.5 L23.5 14.2 C24.7 14.9 24.4 16.7 23.0 17.0 L15.6 18.6 L12.2 25.4 C11.5 26.7 9.6 26.4 9.3 25.0 L4.1 4.9 C3.8 3.7 4.5 2.9 5.5 3.5 Z' fill='url(%23g)' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
@@ -39,15 +47,17 @@ html, body, #root {
 }
 
 body {
-  font-family: var(--font);
+  font-family: var(--font-sans);
   background: var(--bg-canvas);
   color: var(--text-main);
   overflow: hidden;
   cursor: var(--cursor-miro-default);
+  -webkit-font-smoothing: antialiased;
 }
 
 button, a, select, .swatch, .tool-btn, .seg-btn, .style-chip, .pin-pill, .connect-btn, .arrow-label-btn {
   cursor: var(--cursor-miro-pointer) !important;
+  font-family: var(--font-sans);
 }
 
 input, textarea {
@@ -149,8 +159,9 @@ textarea:focus-visible {
 }
 
 .brand-text h1 {
-  font-size: 16px;
-  font-weight: 750;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 700;
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
@@ -158,8 +169,9 @@ textarea:focus-visible {
 }
 
 .db-badge {
+  font-family: var(--font-sans);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 2px 7px;
@@ -177,7 +189,7 @@ textarea:focus-visible {
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -220,7 +232,7 @@ textarea:focus-visible {
   padding: 6px 11px;
   border-radius: 7px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
   white-space: nowrap;
   transition: all 0.15s ease;
@@ -241,7 +253,7 @@ textarea:focus-visible {
   padding: 5px 10px;
   border-radius: 10px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -250,7 +262,7 @@ textarea:focus-visible {
   border-radius: 7px;
   padding: 3px 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-main);
   background: var(--surface-muted);
   outline: none;
@@ -277,6 +289,18 @@ textarea:focus-visible {
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
+}
+
+.connect-label-short {
+  display: none;
+}
+
+.reminder-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  font-size: 12px;
 }
 
 .pin-pill {
@@ -310,7 +334,7 @@ textarea:focus-visible {
   padding: 7px 12px;
   border-radius: 10px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -345,7 +369,7 @@ textarea:focus-visible {
   transform-origin: 0 0;
 }
 
-/* Floating Style Bar (positioned relative to .workspace so it never collides with header) */
+/* Floating Style Bar */
 .style-float-bar {
   position: absolute;
   top: 12px;
@@ -362,7 +386,7 @@ textarea:focus-visible {
   box-shadow: var(--shadow-sm);
   z-index: 45;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -370,10 +394,10 @@ textarea:focus-visible {
 .style-chip {
   border: none;
   background: transparent;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text-muted);
   transition: all 0.15s ease;
 }
@@ -480,7 +504,8 @@ textarea:focus-visible {
   backdrop-filter: blur(8px);
   border: 1.5px solid #c7d2fe;
   color: #4338ca;
-  font-size: 11px;
+  font-family: var(--font-comic);
+  font-size: 12px;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
@@ -492,7 +517,7 @@ textarea:focus-visible {
   gap: 5px;
 }
 
-/* Sticky Notes */
+/* Sticky Notes (Comic Neue Titles + Edu QLD Hand Body) */
 .sticky-note {
   position: absolute;
   width: 238px;
@@ -540,16 +565,17 @@ textarea:focus-visible {
 }
 
 .sticky-tag {
-  font-size: 10.5px;
+  font-family: var(--font-comic);
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(15, 23, 42, 0.68);
-  background: rgba(255, 255, 255, 0.6);
-  padding: 2px 7px;
+  color: rgba(15, 23, 42, 0.72);
+  background: rgba(255, 255, 255, 0.62);
+  padding: 2px 8px;
   border-radius: 6px;
   border: none;
-  width: 92px;
+  width: 96px;
   outline: none;
 }
 
@@ -571,10 +597,10 @@ textarea:focus-visible {
   border: none;
   background: rgba(255, 255, 255, 0.55);
   color: #334155;
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -586,20 +612,14 @@ textarea:focus-visible {
   color: #b91c1c;
 }
 
-.b2{
-  font-size: 18px;
-}
-
-.b2:hover{
-  background-color: blue;
-}
-
 .sticky-title-input {
   width: 100%;
   border: none;
   background: transparent;
-  font-size: 14.5px;
-  font-weight: 750;
+  font-family: var(--font-comic);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: #0f172a;
   margin-bottom: 5px;
   outline: none;
@@ -609,13 +629,14 @@ textarea:focus-visible {
   width: 100%;
   border: none;
   background: transparent;
-  font-size: 13px;
-  line-height: 1.45;
+  font-family: var(--font-hand);
+  font-size: 15.5px;
+  line-height: 1.48;
   font-weight: 500;
   color: #1e293b;
   resize: none;
   outline: none;
-  min-height: 92px;
+  min-height: 94px;
 }
 
 .sticky-footer {
@@ -625,12 +646,13 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
-  color: rgba(15, 23, 42, 0.6);
+  font-family: var(--font-hand);
+  font-size: 12.5px;
+  color: rgba(15, 23, 42, 0.65);
   font-weight: 600;
 }
 
-/* Daily Tracker Cards */
+/* Daily Tracker Cards (Merriweather Site Title + Nunito UI) */
 .tracker-card {
   position: absolute;
   width: 368px;
@@ -693,8 +715,10 @@ textarea:focus-visible {
 .badge-purple { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
 
 .site-name {
+  font-family: var(--font-serif);
   font-size: 14px;
   font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
@@ -704,7 +728,7 @@ textarea:focus-visible {
 .site-task {
   font-size: 11.5px;
   color: var(--text-muted);
-  margin-top: 1px;
+  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -719,7 +743,7 @@ textarea:focus-visible {
 
 .tracker-count {
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 800;
   padding: 4px 8px;
   border-radius: 999px;
   background: var(--surface-muted);
@@ -764,8 +788,8 @@ textarea:focus-visible {
 }
 
 .acc-name {
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--text-main);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -773,7 +797,7 @@ textarea:focus-visible {
 }
 
 .acc-handle {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
@@ -802,7 +826,6 @@ textarea:focus-visible {
 .status-btn.done {
   background: var(--success);
   color: #ffffff;
-  font-family: comic sans ms;
   box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
 }
 
@@ -815,7 +838,6 @@ textarea:focus-visible {
   background: var(--pending-bg);
   color: var(--pending-text);
   border: 1px solid var(--pending-border);
-  font-family: comic sans ms;
 }
 
 .status-btn.not-done:hover {
@@ -873,6 +895,12 @@ textarea:focus-visible {
   flex-wrap: wrap;
 }
 
+.grid-header h2 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .grid-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
@@ -918,8 +946,10 @@ textarea:focus-visible {
 }
 
 .modal-head h2 {
-  font-size: 17px;
-  font-weight: 750;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .close-x {
@@ -948,7 +978,7 @@ textarea:focus-visible {
   padding: 8px 6px;
   border-radius: 8px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
@@ -979,7 +1009,7 @@ textarea:focus-visible {
 .field-label {
   display: block;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 5px;
 }
@@ -1035,7 +1065,7 @@ textarea:focus-visible {
   background: var(--surface);
   color: var(--text-main);
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .error-banner {
@@ -1088,7 +1118,7 @@ textarea:focus-visible {
   border: 1px solid #e2e8f0;
   margin-bottom: 12px;
   font-size: 13.5px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text-main);
 }
 
@@ -1133,7 +1163,7 @@ textarea:focus-visible {
   gap: 7px;
   box-shadow: var(--shadow-sm);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .icon-mini {
@@ -1181,7 +1211,7 @@ textarea:focus-visible {
   padding: 5px 10px;
   border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text-main);
 }
 
@@ -1278,8 +1308,9 @@ textarea:focus-visible {
 }
 
 .celebration-text strong {
+  font-family: var(--font-serif);
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .celebration-text span {
@@ -1320,8 +1351,9 @@ textarea:focus-visible {
 }
 
 .empty-board-card h3 {
+  font-family: var(--font-serif);
   font-size: 17px;
-  font-weight: 750;
+  font-weight: 700;
   margin-bottom: 8px;
 }
 
@@ -1344,12 +1376,11 @@ textarea:focus-visible {
   background: #ecfdf5;
   color: #047857;
   font-size: 10.5px;
-  font-weight: 750;
+  font-weight: 800;
   padding: 3px 8px;
   border-radius: 999px;
   white-space: nowrap;
   transition: all 0.15s ease;
-  font-family: comic sans ms;
 }
 
 .bulk-site-btn:hover {
@@ -1374,7 +1405,7 @@ textarea:focus-visible {
   background: linear-gradient(135deg, #10b981, #059669);
   color: #ffffff;
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 800;
   padding: 4px 10px;
   border-radius: 8px;
   white-space: nowrap;
@@ -1407,13 +1438,12 @@ textarea:focus-visible {
   border: 1px solid #e2e8f0;
   border-radius: 9px;
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   background: #ffffff;
   color: #64748b;
   white-space: nowrap;
   transition: all 0.15s ease;
-  font-family: comic sans ms;
 }
 
 .no-need-btn:hover {
@@ -1435,7 +1465,7 @@ textarea:focus-visible {
   padding: 5px 10px;
   border-radius: 9px;
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 800;
   white-space: nowrap;
 }
 
@@ -1473,8 +1503,7 @@ textarea:focus-visible {
 }
 
 /* =========================================================
-   THEME SWITCHER & RICH COLORFUL GLASS THEMES
-   (Zero blue, zero pure black; 0ms pure-CSS frosted glass)
+   THEME SWITCHER & CATEGORIZED THEMES
    ========================================================= */
 
 .theme-menu-wrap {
@@ -1633,7 +1662,7 @@ textarea:focus-visible {
 .sample-light .sample-line { background: #64748b; }
 .sample-light .sample-pill { background: #10b981; }
 
-/* Sample Preview 2: Option A — Warm Sand Paper */
+/* Sample Preview 2: Warm Sand Paper */
 .sample-sand .sample-canvas {
   background-color: #faf5ed;
   background-image: radial-gradient(#d6c7b4 1px, transparent 1px);
@@ -1645,7 +1674,7 @@ textarea:focus-visible {
 .sample-sand .sample-line { background: #78350f; }
 .sample-sand .sample-pill { background: #c2410c; }
 
-/* Sample Preview 3: Option B — Sage Mint Studio */
+/* Sample Preview 3: Sage Mint Studio */
 .sample-sage .sample-canvas {
   background-color: #f0f7f3;
   background-image: radial-gradient(#b5d3c3 1px, transparent 1px);
@@ -1657,7 +1686,7 @@ textarea:focus-visible {
 .sample-sage .sample-line { background: #065f46; }
 .sample-sage .sample-pill { background: #047857; }
 
-/* Sample Preview 4: Option C — Lavender Rose Paper */
+/* Sample Preview 4: Lavender Rose Paper */
 .sample-lavender .sample-canvas {
   background-color: #f8f4fb;
   background-image: radial-gradient(#d4c1e4 1px, transparent 1px);
@@ -1669,7 +1698,7 @@ textarea:focus-visible {
 .sample-lavender .sample-line { background: #6b21a8; }
 .sample-lavender .sample-pill { background: #9333ea; }
 
-/* Sample Preview 5: Option E — Forest Pine Dark (Solid Non-Glass) */
+/* Sample Preview 5: Forest Pine Dark (Solid Non-Glass) */
 .sample-pine .sample-canvas {
   background-color: #10211b;
   background-image: radial-gradient(#274c3e 1px, transparent 1px);
@@ -1757,7 +1786,7 @@ textarea:focus-visible {
    SOLID NON-GLASS THEMES (sand, sage, lavender, pine)
    ========================================================= */
 
-/* Option A: Warm Sand Paper (Light) */
+/* Warm Sand Paper (Light) */
 .app-shell[data-theme="sand"] {
   --bg-canvas: #faf5ed;
   --dot-color: #d6c7b4;
@@ -1809,7 +1838,7 @@ textarea:focus-visible {
   color: #9a3412;
 }
 
-/* Option B: Sage Mint Studio (Light) */
+/* Sage Mint Studio (Light) */
 .app-shell[data-theme="sage"] {
   --bg-canvas: #f0f7f3;
   --dot-color: #b5d3c3;
@@ -1861,7 +1890,7 @@ textarea:focus-visible {
   color: #065f46;
 }
 
-/* Option C: Lavender Rose Paper (Light) */
+/* Lavender Rose Paper (Light) */
 .app-shell[data-theme="lavender"] {
   --bg-canvas: #f8f4fb;
   --dot-color: #d4c1e4;
@@ -1931,7 +1960,7 @@ textarea:focus-visible {
   -webkit-backdrop-filter: none;
 }
 
-/* Option E: Forest Pine Dark (100% Solid Non-Glass, Zero Blue, Zero Pure Black) */
+/* Forest Pine Dark (100% Solid Non-Glass, Zero Blue, Zero Pure Black) */
 .app-shell[data-theme="pine"] {
   --bg-canvas: #10211b;
   --dot-color: #274c3e;
@@ -2061,9 +2090,6 @@ textarea:focus-visible {
   background: #213d32;
   border-color: #3a6654;
   color: #ecfdf5;
-  zoom: 1.2;
-  font-family: cambria;
-  padding: 3px 12px 4px 12px;
 }
 
 .app-shell[data-theme="pine"] .account-row {
@@ -2083,12 +2109,6 @@ textarea:focus-visible {
   background: #4a2029;
   border-color: #88384a;
   color: #fecdd3;
-}
-
-.app-shell[data-theme="pine"] .status-btn.done {
-  background: rgb(74, 234, 74);
-  border-color: #88384a;
-  color: #161213;
 }
 
 .app-shell[data-theme="pine"] .no-need-btn {
@@ -2179,7 +2199,7 @@ textarea:focus-visible {
   color: #ecfdf5;
 }
 
-/* Solid Matte Sticky Notes for Forest Pine Dark (Zero Blue, Zero Blur) */
+/* Solid Matte Sticky Notes for Forest Pine Dark */
 .app-shell[data-theme="pine"] .sticky-note {
   border-width: 1.5px;
 }
@@ -2766,21 +2786,10 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* =========================================================
+   RESPONSIVE ALIGNMENT (Laptop, Tablet, Compact Mobile)
+   ========================================================= */
 
-.connect-label-short {
-  display: none;
-}
-
-.reminder-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
-
-/* Compact Laptop Alignment (prevents awkward 2-row wrapping on 1100px–1380px screens) */
 @media (max-width: 1380px) {
   .topbar {
     padding: 7px 12px;
@@ -2807,17 +2816,12 @@ textarea:focus-visible {
   }
 }
 
-/* Tablet / Wrapped Header Balance */
 @media (max-width: 1100px) {
   .topbar {
-    justify-content: center;
-  }
-  .brand {
-    width: 100%;
     justify-content: space-between;
   }
-  .topbar-center,
-  .topbar-right {
+  .topbar-center {
+    order: 3;
     width: 100%;
     justify-content: center;
   }
@@ -2829,14 +2833,12 @@ textarea:focus-visible {
   }
 }
 
-/* Mobile Layout + Full 8-Theme Centered Scrollable Sheet */
 @media (max-width: 768px) {
   .style-float-bar,
   .miro-cursor-follower {
     display: none !important;
   }
 
-  /* Slim 2-row Mobile Header */
   .topbar {
     min-height: auto;
     padding: 6px 8px;
@@ -2845,6 +2847,7 @@ textarea:focus-visible {
   }
 
   .brand {
+    order: 1;
     gap: 6px;
     width: auto;
   }
@@ -2870,12 +2873,12 @@ textarea:focus-visible {
   }
 
   .topbar-right {
+    order: 2;
     width: auto;
     gap: 4px;
     justify-content: flex-end;
   }
 
-  /* Icon-only Theme & Reminder buttons on mobile */
   .btn-label-desktop,
   .theme-caret,
   .connect-label-full {
@@ -2933,8 +2936,8 @@ textarea:focus-visible {
     border-radius: 8px;
   }
 
-  /* Compact Row 2: View Switcher + Daily Pill */
   .topbar-center {
+    order: 3;
     width: 100%;
     gap: 5px;
     justify-content: space-between;
@@ -2988,7 +2991,6 @@ textarea:focus-visible {
     gap: 14px;
   }
 
-  /* Centered scrollable 8-theme sheet on mobile */
   .theme-menu-popover {
     position: fixed;
     top: 50%;

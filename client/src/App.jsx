@@ -1,106 +1,112 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from './api';
-import ArrowLayer from './components/ArrowLayer';
-import StickyNoteCard from './components/StickyNoteCard';
-import TrackerCard, { normalizeStatus } from './components/TrackerCard';
-import PinModal from './components/PinModal';
-import AddTrackerModal from './components/AddTrackerModal';
-import EditArrowModal from './components/EditArrowModal';
-import CelebrationOverlay from './components/CelebrationOverlay';
-import ReminderModal from './components/ReminderModal';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { api } from "./api";
+import ArrowLayer from "./components/ArrowLayer";
+import StickyNoteCard from "./components/StickyNoteCard";
+import TrackerCard, { normalizeStatus } from "./components/TrackerCard";
+import PinModal from "./components/PinModal";
+import AddTrackerModal from "./components/AddTrackerModal";
+import EditArrowModal from "./components/EditArrowModal";
+import CelebrationOverlay from "./components/CelebrationOverlay";
+import ReminderModal from "./components/ReminderModal";
 
-const PIN_STORAGE_KEY = 'stickysync_active_pin';
-const AUTOBACKUP_PIN_KEY = 'stickysync_autobackup_pin';
-const AUTOBACKUP_ON_KEY = 'stickysync_autobackup_enabled';
-const REMINDER_KEY = 'stickysync_reminder';
-const THEME_KEY = 'stickysync_theme';
+const PIN_STORAGE_KEY = "stickysync_active_pin";
+const AUTOBACKUP_PIN_KEY = "stickysync_autobackup_pin";
+const AUTOBACKUP_ON_KEY = "stickysync_autobackup_enabled";
+const REMINDER_KEY = "stickysync_reminder";
+const THEME_KEY = "stickysync_theme";
 
 const THEME_OPTIONS = [
   // Light Themes
   {
-    id: 'light',
-    category: 'light',
-    icon: '☀️',
-    label: 'Original Light',
-    subtitle: 'Crisp Miro paper grid',
-    swatch: 'linear-gradient(135deg,#ffffff,#e2e8f0)',
+    id: "light",
+    category: "light",
+    icon: "☀️",
+    label: "Original Light",
+    subtitle: "Crisp Miro paper grid",
+    swatch: "linear-gradient(135deg,#ffffff,#e2e8f0)",
   },
   {
-    id: 'sand',
-    category: 'light',
-    icon: '🏜️',
-    label: 'Warm Sand Paper',
-    subtitle: 'Cream · Terracotta · Amber',
-    swatch: 'linear-gradient(135deg,#faf5ed,#c2410c)',
+    id: "sand",
+    category: "light",
+    icon: "🏜️",
+    label: "Warm Sand Paper",
+    subtitle: "Cream · Terracotta · Amber",
+    swatch: "linear-gradient(135deg,#faf5ed,#c2410c)",
   },
   {
-    id: 'sage',
-    category: 'light',
-    icon: '🌿',
-    label: 'Sage Mint Studio',
-    subtitle: 'Soft Sage · Deep Emerald',
-    swatch: 'linear-gradient(135deg,#f0f7f3,#047857)',
+    id: "sage",
+    category: "light",
+    icon: "🌿",
+    label: "Sage Mint Studio",
+    subtitle: "Soft Sage · Deep Emerald",
+    swatch: "linear-gradient(135deg,#f0f7f3,#047857)",
   },
   {
-    id: 'lavender',
-    category: 'light',
-    icon: '🌸',
-    label: 'Lavender Rose',
-    subtitle: 'Lilac Ivory · Berry Plum',
-    swatch: 'linear-gradient(135deg,#f8f4fb,#9333ea)',
+    id: "lavender",
+    category: "light",
+    icon: "🌸",
+    label: "Lavender Rose",
+    subtitle: "Lilac Ivory · Berry Plum",
+    swatch: "linear-gradient(135deg,#f8f4fb,#9333ea)",
   },
   // Dark Themes
   {
-    id: 'pine',
-    category: 'dark',
-    icon: '🌲',
-    label: 'Forest Pine Dark',
-    subtitle: 'Solid Pine · Mint (Non-Glass)',
-    swatch: 'linear-gradient(135deg,#10211b,#10b981)',
+    id: "pine",
+    category: "dark",
+    icon: "🌲",
+    label: "Forest Pine Dark",
+    subtitle: "Solid Pine · Mint (Non-Glass)",
+    swatch: "linear-gradient(135deg,#10211b,#10b981)",
   },
   {
-    id: 'sunset',
-    category: 'dark',
-    icon: '🔥',
-    label: 'Warm Sunset',
-    subtitle: 'Crimson · Coral · Gold (Glass)',
-    swatch: 'linear-gradient(135deg,#f43f5e,#f59e0b)',
+    id: "sunset",
+    category: "dark",
+    icon: "🔥",
+    label: "Warm Sunset",
+    subtitle: "Crimson · Coral · Gold (Glass)",
+    swatch: "linear-gradient(135deg,#f43f5e,#f59e0b)",
   },
   {
-    id: 'aurora',
-    category: 'dark',
-    icon: '🪴',
-    label: 'Aurora Botanical',
-    subtitle: 'Emerald · Orchid · Gold (Glass)',
-    swatch: 'linear-gradient(135deg,#10b981,#e879f9)',
+    id: "aurora",
+    category: "dark",
+    icon: "🪴",
+    label: "Aurora Botanical",
+    subtitle: "Emerald · Orchid · Gold (Glass)",
+    swatch: "linear-gradient(135deg,#10b981,#e879f9)",
   },
   {
-    id: 'velvet',
-    category: 'dark',
-    icon: '✨',
-    label: 'Velvet Prism',
-    subtitle: 'Plum · Rose · Amber (Glass)',
-    swatch: 'linear-gradient(135deg,#c084fc,#fb7185)',
+    id: "velvet",
+    category: "dark",
+    icon: "✨",
+    label: "Velvet Prism",
+    subtitle: "Plum · Rose · Amber (Glass)",
+    swatch: "linear-gradient(135deg,#c084fc,#fb7185)",
   },
 ];
 
-const LIGHT_THEMES = THEME_OPTIONS.filter((t) => t.category === 'light');
-const DARK_THEMES = THEME_OPTIONS.filter((t) => t.category === 'dark');
+const LIGHT_THEMES = THEME_OPTIONS.filter((t) => t.category === "light");
+const DARK_THEMES = THEME_OPTIONS.filter((t) => t.category === "dark");
 
 const VALID_THEME_IDS = new Set(THEME_OPTIONS.map((t) => t.id));
 
 function getLocalDateKey() {
   const now = new Date();
   const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
 function getCurrentHHMM() {
   const now = new Date();
-  const h = String(now.getHours()).padStart(2, '0');
-  const m = String(now.getMinutes()).padStart(2, '0');
+  const h = String(now.getHours()).padStart(2, "0");
+  const m = String(now.getMinutes()).padStart(2, "0");
   return `${h}:${m}`;
 }
 
@@ -115,54 +121,58 @@ function cloneBoardState(ws) {
 
 export default function App() {
   const [workspace, setWorkspace] = useState(null);
-  const [dbMode, setDbMode] = useState('mongodb');
+  const [dbMode, setDbMode] = useState("mongodb");
   const [loading, setLoading] = useState(true);
-  const [initError, setInitError] = useState('');
+  const [initError, setInitError] = useState("");
   const [syncing, setSyncing] = useState(false);
-  const [syncLabel, setSyncLabel] = useState('Synced');
-  const [viewMode, setViewMode] = useState('canvas'); // canvas | grid
+  const [syncLabel, setSyncLabel] = useState("Synced");
+  const [viewMode, setViewMode] = useState("canvas"); // canvas | grid
   const [selectedDate, setSelectedDate] = useState(getLocalDateKey);
   const [zoom, setZoom] = useState(1);
 
   // Stylish cursor follower (default off)
   const [showCursorTag, setShowCursorTag] = useState(false);
-  const [cursorPos, setCursorPos] = useState({ x: -200, y: -200, visible: false });
+  const [cursorPos, setCursorPos] = useState({
+    x: -200,
+    y: -200,
+    visible: false,
+  });
 
   // Connect arrow mode
   const [connectMode, setConnectMode] = useState(false);
   const [connectSourceId, setConnectSourceId] = useState(null);
-  const [arrowStyleOverride, setArrowStyleOverride] = useState('');
+  const [arrowStyleOverride, setArrowStyleOverride] = useState("");
 
   // Auto-Backup (Safe Mode)
   const [autoBackupPin, setAutoBackupPin] = useState(
-    () => localStorage.getItem(AUTOBACKUP_PIN_KEY) || ''
+    () => localStorage.getItem(AUTOBACKUP_PIN_KEY) || "",
   );
   const [autoBackupEnabled, setAutoBackupEnabled] = useState(
-    () => localStorage.getItem(AUTOBACKUP_ON_KEY) === 'true'
+    () => localStorage.getItem(AUTOBACKUP_ON_KEY) === "true",
   );
 
   // Daily Browser Notification / Reminder
   const [reminder, setReminder] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(REMINDER_KEY) || 'null');
-      return saved || { enabled: false, time: '21:00', lastNotifiedDate: '' };
+      const saved = JSON.parse(localStorage.getItem(REMINDER_KEY) || "null");
+      return saved || { enabled: false, time: "21:00", lastNotifiedDate: "" };
     } catch {
-      return { enabled: false, time: '21:00', lastNotifiedDate: '' };
+      return { enabled: false, time: "21:00", lastNotifiedDate: "" };
     }
   });
   const [showReminderModal, setShowReminderModal] = useState(false);
-  const [inAppReminderBanner, setInAppReminderBanner] = useState('');
+  const [inAppReminderBanner, setInAppReminderBanner] = useState("");
 
   // Canvas Theme (Original Light + Solid Non-Glass Themes)
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved && VALID_THEME_IDS.has(saved) ? saved : 'light';
+    return saved && VALID_THEME_IDS.has(saved) ? saved : "light";
   });
   const [showThemeMenu, setShowThemeMenu] = useState(false);
   const themeMenuRef = useRef(null);
   const activeThemeMeta = useMemo(
     () => THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0],
-    [theme]
+    [theme],
   );
 
   useEffect(() => {
@@ -177,11 +187,11 @@ export default function App() {
         setShowThemeMenu(false);
       }
     }
-    document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('touchstart', handleOutsideClick);
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('touchstart', handleOutsideClick);
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
     };
   }, [showThemeMenu]);
 
@@ -210,7 +220,8 @@ export default function App() {
   const handleMeasure = useCallback((id, size) => {
     setNodeSizes((prev) => {
       const existing = prev[id];
-      if (existing && existing.w === size.w && existing.h === size.h) return prev;
+      if (existing && existing.w === size.w && existing.h === size.h)
+        return prev;
       return { ...prev, [id]: size };
     });
   }, []);
@@ -224,7 +235,10 @@ export default function App() {
 
   function pushUndoSnapshot(wsSnapshot) {
     if (!wsSnapshot) return;
-    undoStackRef.current = [...undoStackRef.current.slice(-24), cloneBoardState(wsSnapshot)];
+    undoStackRef.current = [
+      ...undoStackRef.current.slice(-24),
+      cloneBoardState(wsSnapshot),
+    ];
     redoStackRef.current = [];
     syncHistoryCounts();
   }
@@ -241,7 +255,7 @@ export default function App() {
             const data = await api.getWorkspace(savedPin);
             if (!cancelled) {
               setWorkspace(data.workspace);
-              setDbMode(data.dbMode || 'mongodb');
+              setDbMode(data.dbMode || "mongodb");
               setSyncLabel(`Synced · PIN ${data.workspace.pin}`);
               setLoading(false);
               return;
@@ -255,12 +269,13 @@ export default function App() {
         if (!cancelled) {
           localStorage.setItem(PIN_STORAGE_KEY, created.workspace.pin);
           setWorkspace(created.workspace);
-          setDbMode(created.dbMode || 'mongodb');
+          setDbMode(created.dbMode || "mongodb");
           setSyncLabel(`Synced · PIN ${created.workspace.pin}`);
         }
       } catch (err) {
-        console.error('Failed to initialize workspace:', err);
-        if (!cancelled) setInitError(err.message || 'Could not connect to server');
+        console.error("Failed to initialize workspace:", err);
+        if (!cancelled)
+          setInitError(err.message || "Could not connect to server");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -280,7 +295,7 @@ export default function App() {
       if (data.workspace) {
         setWorkspace(data.workspace);
         if (data.dbMode) setDbMode(data.dbMode);
-        setSyncLabel('Synced just now');
+        setSyncLabel("Synced just now");
       }
     } catch {
       // ignore transient poll errors
@@ -291,23 +306,24 @@ export default function App() {
     if (!workspace?.pin) return;
     const interval = setInterval(refreshFromServer, 4000);
     const onFocus = () => refreshFromServer();
-    window.addEventListener('focus', onFocus);
+    window.addEventListener("focus", onFocus);
     return () => {
       clearInterval(interval);
-      window.removeEventListener('focus', onFocus);
+      window.removeEventListener("focus", onFocus);
     };
   }, [workspace?.pin, refreshFromServer]);
 
   // Track mouse for Miro-style floating cursor badge
   useEffect(() => {
     if (!showCursorTag) return;
-    const onMove = (e) => setCursorPos({ x: e.clientX, y: e.clientY, visible: true });
+    const onMove = (e) =>
+      setCursorPos({ x: e.clientX, y: e.clientY, visible: true });
     const onLeave = () => setCursorPos((p) => ({ ...p, visible: false }));
-    window.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseleave', onLeave);
+    window.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseleave", onLeave);
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
     };
   }, [showCursorTag]);
 
@@ -325,8 +341,8 @@ export default function App() {
       (t.accounts || []).forEach((a) => {
         total += 1;
         const st = normalizeStatus(dailyMap[a.id]);
-        if (st === 'done') done += 1;
-        else if (st === 'no_need') noNeed += 1;
+        if (st === "done") done += 1;
+        else if (st === "no_need") noNeed += 1;
         else notDone += 1;
       });
     });
@@ -334,8 +350,8 @@ export default function App() {
     const pct = effectiveTotal
       ? Math.round((done / effectiveTotal) * 100)
       : total > 0 && noNeed === total
-      ? 100
-      : 0;
+        ? 100
+        : 0;
     const allComplete = total > 0 && notDone === 0 && done > 0;
     return { total, done, noNeed, notDone, effectiveTotal, pct, allComplete };
   }, [workspace?.trackers, dailyMap]);
@@ -345,7 +361,8 @@ export default function App() {
     if (!workspace) return;
     const prev = prevProgressRef.current;
     const isNowComplete = progress.allComplete;
-    const wasSameDateIncomplete = prev.date === selectedDate && prev.notDone > 0;
+    const wasSameDateIncomplete =
+      prev.date === selectedDate && prev.notDone > 0;
 
     prevProgressRef.current = {
       date: selectedDate,
@@ -368,27 +385,27 @@ export default function App() {
   }, [showCelebration]);
 
   // Daily Browser Notification / Reminder Checker
-  const fireReminderNotification = useCallback(
-    (count) => {
-      const text =
-        count > 0
-          ? `You still have ${count} task${count > 1 ? 's' : ''} Not Done today!`
-          : 'Reminder test: All your daily tasks are checked!';
-      setInAppReminderBanner(text);
+  const fireReminderNotification = useCallback((count) => {
+    const text =
+      count > 0
+        ? `You still have ${count} task${count > 1 ? "s" : ""} Not Done today!`
+        : "Reminder test: All your daily tasks are checked!";
+    setInAppReminderBanner(text);
 
-      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try {
-          new Notification('StickySync Daily Reminder', {
-            body: text,
-            tag: 'stickysync-daily-reminder',
-          });
-        } catch {
-          // ignore notification constructor errors on mobile browsers
-        }
+    if (
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted"
+    ) {
+      try {
+        new Notification("StickySync Daily Reminder", {
+          body: text,
+          tag: "stickysync-daily-reminder",
+        });
+      } catch {
+        // ignore notification constructor errors on mobile browsers
       }
-    },
-    []
-  );
+    }
+  }, []);
 
   useEffect(() => {
     if (!reminder.enabled || !workspace) return;
@@ -397,13 +414,15 @@ export default function App() {
       const todayKey = getLocalDateKey();
       const nowHHMM = getCurrentHHMM();
       if (reminder.lastNotifiedDate === todayKey) return;
-      if (nowHHMM < (reminder.time || '21:00')) return;
+      if (nowHHMM < (reminder.time || "21:00")) return;
 
-      const todayLogs = (workspace.dailyLogs && workspace.dailyLogs[todayKey]) || {};
+      const todayLogs =
+        (workspace.dailyLogs && workspace.dailyLogs[todayKey]) || {};
       let pendingToday = 0;
       (workspace.trackers || []).forEach((t) => {
         (t.accounts || []).forEach((a) => {
-          if (normalizeStatus(todayLogs[a.id]) === 'not_done') pendingToday += 1;
+          if (normalizeStatus(todayLogs[a.id]) === "not_done")
+            pendingToday += 1;
         });
       });
 
@@ -429,7 +448,7 @@ export default function App() {
     setAutoBackupPin(pinVal);
     setAutoBackupEnabled(enabled);
     if (pinVal) localStorage.setItem(AUTOBACKUP_PIN_KEY, pinVal);
-    localStorage.setItem(AUTOBACKUP_ON_KEY, enabled ? 'true' : 'false');
+    localStorage.setItem(AUTOBACKUP_ON_KEY, enabled ? "true" : "false");
   }
 
   async function runSyncAction(fn, { skipAutoBackup = false } = {}) {
@@ -452,9 +471,9 @@ export default function App() {
         api
           .backupWorkspace(nextWs.pin, autoBackupPin, true)
           .then(() => setSyncLabel(`Synced · Auto-Backup → ${autoBackupPin}`))
-          .catch(() => setSyncLabel('Saved (Auto-Backup failed)'));
+          .catch(() => setSyncLabel("Saved (Auto-Backup failed)"));
       } else {
-        setSyncLabel('Saved & Synced');
+        setSyncLabel("Saved & Synced");
       }
       return res;
     } finally {
@@ -467,7 +486,10 @@ export default function App() {
     if (!workspace?.pin || undoStackRef.current.length === 0) return;
     const prevSnap = undoStackRef.current[undoStackRef.current.length - 1];
     undoStackRef.current = undoStackRef.current.slice(0, -1);
-    redoStackRef.current = [...redoStackRef.current.slice(-24), cloneBoardState(workspace)];
+    redoStackRef.current = [
+      ...redoStackRef.current.slice(-24),
+      cloneBoardState(workspace),
+    ];
     syncHistoryCounts();
 
     setWorkspace((prev) => ({ ...prev, ...prevSnap }));
@@ -478,7 +500,10 @@ export default function App() {
     if (!workspace?.pin || redoStackRef.current.length === 0) return;
     const nextSnap = redoStackRef.current[redoStackRef.current.length - 1];
     redoStackRef.current = redoStackRef.current.slice(0, -1);
-    undoStackRef.current = [...undoStackRef.current.slice(-24), cloneBoardState(workspace)];
+    undoStackRef.current = [
+      ...undoStackRef.current.slice(-24),
+      cloneBoardState(workspace),
+    ];
     syncHistoryCounts();
 
     setWorkspace((prev) => ({ ...prev, ...nextSnap }));
@@ -515,7 +540,9 @@ export default function App() {
 
   async function handleClearBoard() {
     pushUndoSnapshot(workspace);
-    await runSyncAction(() => api.clearWorkspace(workspace.pin), { skipAutoBackup: true });
+    await runSyncAction(() => api.clearWorkspace(workspace.pin), {
+      skipAutoBackup: true,
+    });
   }
 
   // Sticky note handlers
@@ -526,16 +553,16 @@ export default function App() {
       const offset = (workspace.notes.length % 5) * 28;
       await runSyncAction(() =>
         api.addNote(workspace.pin, {
-          title: 'Quick Note',
-          body: 'Tap to write your note...',
+          title: "Quick Note",
+          body: "Tap to write your note...",
           color,
-          tag: 'Note',
+          tag: "Note",
           x: 140 + offset,
           y: 130 + offset,
-        })
+        }),
       );
     },
-    [workspace, autoBackupEnabled, autoBackupPin]
+    [workspace, autoBackupEnabled, autoBackupPin],
   );
 
   function handleNoteDragMove(noteId, x, y) {
@@ -584,11 +611,11 @@ export default function App() {
       api.addArrow(workspace.pin, {
         fromId,
         toId: nodeId,
-        label: 'Next',
-        style: arrowStyleOverride || 'curve',
-        colorKey: 'indigo',
+        label: "Next",
+        style: arrowStyleOverride || "curve",
+        colorKey: "indigo",
         animated: false,
-      })
+      }),
     );
   }
 
@@ -611,20 +638,28 @@ export default function App() {
     }
     setWorkspace((prev) => ({
       ...prev,
-      trackers: prev.trackers.map((t) => (t.id === trackerId ? { ...t, x, y } : t)),
+      trackers: prev.trackers.map((t) =>
+        t.id === trackerId ? { ...t, x, y } : t,
+      ),
     }));
   }
 
   async function handleTrackerDragEnd(trackerId, x, y) {
     isInteractingRef.current = false;
     dragSnapshotSavedRef.current = false;
-    await runSyncAction(() => api.updateTracker(workspace.pin, trackerId, { x, y }));
+    await runSyncAction(() =>
+      api.updateTracker(workspace.pin, trackerId, { x, y }),
+    );
   }
 
   async function handleToggleAccount(accountId, nextStatus) {
     pushUndoSnapshot(workspace);
     const storedVal =
-      nextStatus === 'done' ? true : nextStatus === 'not_done' ? false : 'no_need';
+      nextStatus === "done"
+        ? true
+        : nextStatus === "not_done"
+          ? false
+          : "no_need";
     setWorkspace((prev) => ({
       ...prev,
       dailyLogs: {
@@ -635,16 +670,24 @@ export default function App() {
         },
       },
     }));
-    await runSyncAction(() => api.toggleDailyTask(workspace.pin, selectedDate, accountId, nextStatus));
+    await runSyncAction(() =>
+      api.toggleDailyTask(workspace.pin, selectedDate, accountId, nextStatus),
+    );
   }
 
   async function handleToggleBulk(accountIds, nextStatus) {
     if (!accountIds || accountIds.length === 0) return;
     pushUndoSnapshot(workspace);
     const storedVal =
-      nextStatus === 'done' ? true : nextStatus === 'not_done' ? false : 'no_need';
+      nextStatus === "done"
+        ? true
+        : nextStatus === "not_done"
+          ? false
+          : "no_need";
     setWorkspace((prev) => {
-      const nextDay = { ...((prev.dailyLogs && prev.dailyLogs[selectedDate]) || {}) };
+      const nextDay = {
+        ...((prev.dailyLogs && prev.dailyLogs[selectedDate]) || {}),
+      };
       accountIds.forEach((id) => {
         nextDay[id] = storedVal;
       });
@@ -657,16 +700,24 @@ export default function App() {
       };
     });
     await runSyncAction(() =>
-      api.toggleDailyTasksBulk(workspace.pin, selectedDate, accountIds, nextStatus)
+      api.toggleDailyTasksBulk(
+        workspace.pin,
+        selectedDate,
+        accountIds,
+        nextStatus,
+      ),
     );
   }
 
   async function handleToggleAllPlatforms() {
     const allIds = (workspace?.trackers || []).flatMap((t) =>
-      (t.accounts || []).map((a) => a.id)
+      (t.accounts || []).map((a) => a.id),
     );
     if (allIds.length === 0) return;
-    const targetStatus = progress.notDone > 0 || progress.done < progress.effectiveTotal ? 'done' : 'not_done';
+    const targetStatus =
+      progress.notDone > 0 || progress.done < progress.effectiveTotal
+        ? "done"
+        : "not_done";
     await handleToggleBulk(allIds, targetStatus);
   }
 
@@ -674,18 +725,26 @@ export default function App() {
     pushUndoSnapshot(workspace);
     const offset = (workspace.trackers.length % 4) * 32;
     await runSyncAction(() =>
-      api.addTracker(workspace.pin, { ...payload, x: 450 + offset, y: 120 + offset })
+      api.addTracker(workspace.pin, {
+        ...payload,
+        x: 450 + offset,
+        y: 120 + offset,
+      }),
     );
   }
 
   async function handleAddAccount(trackerId, payload) {
     pushUndoSnapshot(workspace);
-    await runSyncAction(() => api.addAccount(workspace.pin, trackerId, payload));
+    await runSyncAction(() =>
+      api.addAccount(workspace.pin, trackerId, payload),
+    );
   }
 
   async function handleDeleteAccount(trackerId, accountId) {
     pushUndoSnapshot(workspace);
-    await runSyncAction(() => api.deleteAccount(workspace.pin, trackerId, accountId));
+    await runSyncAction(() =>
+      api.deleteAccount(workspace.pin, trackerId, accountId),
+    );
   }
 
   async function handleDeleteTracker(trackerId) {
@@ -698,12 +757,12 @@ export default function App() {
     function onKeyDown(e) {
       const tag = document.activeElement?.tagName;
       const isEditingText =
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT' ||
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
         document.activeElement?.isContentEditable;
 
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         if (isEditingText) return;
         e.preventDefault();
         if (e.shiftKey) handleRedo();
@@ -711,14 +770,14 @@ export default function App() {
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
         if (isEditingText) return;
         e.preventDefault();
         handleRedo();
         return;
       }
 
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         setConnectMode(false);
         setConnectSourceId(null);
         setPinModalTab(null);
@@ -732,30 +791,30 @@ export default function App() {
       if (isEditingText || e.ctrlKey || e.metaKey || e.altKey) return;
 
       const k = e.key.toLowerCase();
-      if (k === 'n') {
+      if (k === "n") {
         e.preventDefault();
-        handleAddNote('yellow');
-      } else if (k === 't') {
+        handleAddNote("yellow");
+      } else if (k === "t") {
         e.preventDefault();
         setShowAddTracker(true);
-      } else if (k === 'c') {
+      } else if (k === "c") {
         e.preventDefault();
         setConnectMode((v) => !v);
         setConnectSourceId(null);
-      } else if (k === 'v') {
+      } else if (k === "v") {
         e.preventDefault();
-        setViewMode((v) => (v === 'canvas' ? 'grid' : 'canvas'));
-      } else if (k === '=' || k === '+') {
+        setViewMode((v) => (v === "canvas" ? "grid" : "canvas"));
+      } else if (k === "=" || k === "+") {
         e.preventDefault();
         setZoom((z) => Math.min(1.8, Number((z + 0.1).toFixed(2))));
-      } else if (k === '-') {
+      } else if (k === "-") {
         e.preventDefault();
         setZoom((z) => Math.max(0.45, Number((z - 0.1).toFixed(2))));
       }
     }
 
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleUndo, handleRedo, handleAddNote]);
 
   // Canvas Touch Panning & Two-Finger Pinch-to-Zoom + Mouse Drag Panning
@@ -766,16 +825,20 @@ export default function App() {
       const t1 = e.touches[0];
       const t2 = e.touches[1];
       const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      touchGestureRef.current = { type: 'pinch', startDist: dist, startZoom: zoom };
+      touchGestureRef.current = {
+        type: "pinch",
+        startDist: dist,
+        startZoom: zoom,
+      };
     } else if (
       e.touches.length === 1 &&
-      !e.target.closest('.sticky-note') &&
-      !e.target.closest('.tracker-card') &&
-      !e.target.closest('button')
+      !e.target.closest(".sticky-note") &&
+      !e.target.closest(".tracker-card") &&
+      !e.target.closest("button")
     ) {
       const t = e.touches[0];
       touchGestureRef.current = {
-        type: 'pan',
+        type: "pan",
         startX: t.clientX,
         startY: t.clientY,
         scrollLeft: el.scrollLeft,
@@ -789,15 +852,18 @@ export default function App() {
     const g = touchGestureRef.current;
     if (!el || !g) return;
 
-    if (g.type === 'pinch' && e.touches.length === 2) {
+    if (g.type === "pinch" && e.touches.length === 2) {
       e.preventDefault();
       const t1 = e.touches[0];
       const t2 = e.touches[1];
       const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
       const scale = dist / Math.max(1, g.startDist);
-      const nextZoom = Math.min(1.8, Math.max(0.45, Number((g.startZoom * scale).toFixed(2))));
+      const nextZoom = Math.min(
+        1.8,
+        Math.max(0.45, Number((g.startZoom * scale).toFixed(2))),
+      );
       setZoom(nextZoom);
-    } else if (g.type === 'pan' && e.touches.length === 1) {
+    } else if (g.type === "pan" && e.touches.length === 1) {
       const t = e.touches[0];
       el.scrollLeft = g.scrollLeft - (t.clientX - g.startX);
       el.scrollTop = g.scrollTop - (t.clientY - g.startY);
@@ -811,10 +877,10 @@ export default function App() {
   function handleCanvasMouseDown(e) {
     if (
       e.button !== 0 ||
-      e.target.closest('.sticky-note') ||
-      e.target.closest('.tracker-card') ||
-      e.target.closest('button') ||
-      e.target.closest('.empty-board-card')
+      e.target.closest(".sticky-note") ||
+      e.target.closest(".tracker-card") ||
+      e.target.closest("button") ||
+      e.target.closest(".empty-board-card")
     ) {
       return;
     }
@@ -829,23 +895,29 @@ export default function App() {
 
     function onMove(ev) {
       if (!mousePanRef.current) return;
-      el.scrollLeft = mousePanRef.current.scrollLeft - (ev.clientX - mousePanRef.current.startX);
-      el.scrollTop = mousePanRef.current.scrollTop - (ev.clientY - mousePanRef.current.startY);
+      el.scrollLeft =
+        mousePanRef.current.scrollLeft -
+        (ev.clientX - mousePanRef.current.startX);
+      el.scrollTop =
+        mousePanRef.current.scrollTop -
+        (ev.clientY - mousePanRef.current.startY);
     }
     function onUp() {
       mousePanRef.current = null;
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
     }
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
   }
 
   function handleCanvasWheel(e) {
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
       const delta = e.deltaY < 0 ? 0.08 : -0.08;
-      setZoom((z) => Math.min(1.8, Math.max(0.45, Number((z + delta).toFixed(2)))));
+      setZoom((z) =>
+        Math.min(1.8, Math.max(0.45, Number((z + delta).toFixed(2)))),
+      );
     }
   }
 
@@ -853,18 +925,25 @@ export default function App() {
     return (
       <div
         style={{
-          height: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'column',
+          height: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexDirection: "column",
           gap: 12,
           padding: 24,
-          textAlign: 'center',
+          textAlign: "center",
         }}
       >
         <div className="logo-box">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.3">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth="2.3"
+          >
             <path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" />
             <path d="M15 3v6h6" />
             <path d="m8 14 2.5 2.5L16 11" />
@@ -872,23 +951,32 @@ export default function App() {
         </div>
         {initError ? (
           <>
-            <div style={{ fontWeight: 700, fontSize: 16, color: '#b91c1c' }}>
+            <div style={{ fontWeight: 700, fontSize: 16, color: "#b91c1c" }}>
               Connection Error
             </div>
-            <div style={{ maxWidth: 420, fontSize: 13.5, color: '#475569', lineHeight: 1.5 }}>
+            <div
+              style={{
+                maxWidth: 420,
+                fontSize: 13.5,
+                color: "#475569",
+                lineHeight: 1.5,
+              }}
+            >
               {initError}
             </div>
             <button
               type="button"
               className="primary-action"
-              style={{ width: 'auto', padding: '9px 18px' }}
+              style={{ width: "auto", padding: "9px 18px" }}
               onClick={() => window.location.reload()}
             >
               Retry
             </button>
           </>
         ) : (
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Loading StickySync Board...</div>
+          <div style={{ fontWeight: 700, fontSize: 15 }}>
+            Loading StickySync Board...
+          </div>
         )}
       </div>
     );
@@ -906,8 +994,8 @@ export default function App() {
           <span>
             {connectMode
               ? connectSourceId
-                ? 'Pick target node'
-                : 'Pick source node'
+                ? "Pick target node"
+                : "Pick source node"
               : `You · PIN ${workspace.pin}`}
           </span>
         </div>
@@ -935,12 +1023,12 @@ export default function App() {
           <div className="brand-text">
             <h1>
               StickySync
-              <span className={`db-badge ${dbMode === 'mongodb' ? 'mongo' : 'local'}`}>
+              {/* <span className={`db-badge ${dbMode === 'mongodb' ? 'mongo' : 'local'}`}>
                 {dbMode === 'mongodb' ? 'MongoDB' : 'Local Preview'}
-              </span>
+              </span> */}
             </h1>
             <div className="brand-sub">
-              <span className={`sync-dot ${syncing ? 'syncing' : ''}`} />
+              <span className={`sync-dot ${syncing ? "syncing" : ""}`} />
               <span>{syncLabel}</span>
             </div>
           </div>
@@ -950,22 +1038,22 @@ export default function App() {
           <div className="segmented">
             <button
               type="button"
-              className={`seg-btn ${viewMode === 'canvas' ? 'active' : ''}`}
-              onClick={() => setViewMode('canvas')}
+              className={`seg-btn ${viewMode === "canvas" ? "active" : ""}`}
+              onClick={() => setViewMode("canvas")}
             >
               Miro Canvas
             </button>
             <button
               type="button"
-              className={`seg-btn ${viewMode === 'grid' ? 'active' : ''}`}
-              onClick={() => setViewMode('grid')}
+              className={`seg-btn ${viewMode === "grid" ? "active" : ""}`}
+              onClick={() => setViewMode("grid")}
             >
               Daily Tracker Focus
             </button>
           </div>
 
           <div
-            className={`daily-pill ${progress.allComplete ? 'all-complete' : ''}`}
+            className={`daily-pill ${progress.allComplete ? "all-complete" : ""}`}
           >
             <input
               type="date"
@@ -975,29 +1063,32 @@ export default function App() {
               title="Select date to track or review"
             />
             <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${progress.pct}%` }} />
+              <div
+                className="progress-fill"
+                style={{ width: `${progress.pct}%` }}
+              />
             </div>
             <span className="daily-progress-text">
               {progress.allComplete
                 ? `🎉 ${progress.done} / ${progress.effectiveTotal} All Done!`
                 : progress.noNeed > 0
-                ? `${progress.done} / ${progress.effectiveTotal} (${progress.noNeed} No Need)`
-                : `${progress.done} / ${progress.total} Done`}
+                  ? `${progress.done} / ${progress.effectiveTotal} (${progress.noNeed} No Need)`
+                  : `${progress.done} / ${progress.total} Done`}
             </span>
             {progress.total > 0 && (
               <button
                 type="button"
                 className={`bulk-global-btn ${
-                  progress.notDone === 0 ? 'is-all-done' : ''
+                  progress.notDone === 0 ? "is-all-done" : ""
                 }`}
                 onClick={handleToggleAllPlatforms}
                 title={
                   progress.notDone === 0
-                    ? 'Reset all platforms to Not Done'
-                    : 'Mark ALL platforms Done in 1 click'
+                    ? "Reset all platforms to Not Done"
+                    : "Mark ALL platforms Done in 1 click"
                 }
               >
-                {progress.notDone === 0 ? '↺ Reset All' : '✓ All Done'}
+                {progress.notDone === 0 ? "↺ Reset All" : "✓ All Done"}
               </button>
             )}
           </div>
@@ -1017,8 +1108,9 @@ export default function App() {
                 className="theme-swatch"
                 style={{ background: activeThemeMeta.swatch }}
               />
-              <span>{activeThemeMeta.icon} Theme</span>
-              <span className="theme-caret">{showThemeMenu ? '▴' : '▾'}</span>
+              <span>{activeThemeMeta.icon}</span>
+              <span className="btn-label-desktop">Theme</span>
+              <span className="theme-caret">{showThemeMenu ? "▴" : "▾"}</span>
             </button>
 
             {showThemeMenu && (
@@ -1038,7 +1130,7 @@ export default function App() {
                         role="menuitemradio"
                         aria-checked={isActive}
                         className={`theme-sample-card sample-${t.id} ${
-                          isActive ? 'active' : ''
+                          isActive ? "active" : ""
                         }`}
                         onClick={() => {
                           setTheme(t.id);
@@ -1060,7 +1152,9 @@ export default function App() {
                             <span>
                               {t.icon} {t.label}
                             </span>
-                            {isActive && <span className="sample-check">✓</span>}
+                            {isActive && (
+                              <span className="sample-check">✓</span>
+                            )}
                           </div>
                           <div className="sample-sub">{t.subtitle}</div>
                         </div>
@@ -1082,7 +1176,7 @@ export default function App() {
                         role="menuitemradio"
                         aria-checked={isActive}
                         className={`theme-sample-card sample-${t.id} ${
-                          isActive ? 'active' : ''
+                          isActive ? "active" : ""
                         }`}
                         onClick={() => {
                           setTheme(t.id);
@@ -1104,7 +1198,9 @@ export default function App() {
                             <span>
                               {t.icon} {t.label}
                             </span>
-                            {isActive && <span className="sample-check">✓</span>}
+                            {isActive && (
+                              <span className="sample-check">✓</span>
+                            )}
                           </div>
                           <div className="sample-sub">{t.subtitle}</div>
                         </div>
@@ -1120,23 +1216,28 @@ export default function App() {
             <button
               type="button"
               className="autobackup-pill"
-              onClick={() => setPinModalTab('backup')}
+              onClick={() => setPinModalTab("backup")}
               title="Safe Mode Auto-Backup active — click to manage or stop"
             >
               🛡 → {autoBackupPin}
             </button>
           )}
-
           <button
             type="button"
-            className={`secondary-action ${reminder.enabled ? 'reminder-on' : ''}`}
-            style={{ padding: '6px 10px', fontSize: 12 }}
+            className={`secondary-action reminder-btn ${reminder.enabled ? "reminder-on" : ""}`}
             onClick={() => setShowReminderModal(true)}
-            title="Daily Browser Reminder"
+            aria-label="Daily Browser Reminder"
+            title={
+              reminder.enabled
+                ? `Daily Reminder active (${reminder.time})`
+                : "Daily Browser Reminder"
+            }
           >
-            🔔 {reminder.enabled ? reminder.time : 'Remind'}
+            <span>🔔</span>
+            <span className="btn-label-desktop">
+              {reminder.enabled ? reminder.time : "Remind"}
+            </span>
           </button>
-
           {((workspace.notes && workspace.notes.length > 0) ||
             (workspace.trackers && workspace.trackers.length > 0)) && (
             <button
@@ -1144,7 +1245,11 @@ export default function App() {
               className="secondary-action clear-board-btn"
               title="Clear all notes, arrows, and trackers"
               onClick={() => {
-                if (window.confirm('Clear all notes, arrows, and trackers from this board?')) {
+                if (
+                  window.confirm(
+                    "Clear all notes, arrows, and trackers from this board?",
+                  )
+                ) {
                   handleClearBoard();
                 }
               }}
@@ -1156,7 +1261,7 @@ export default function App() {
           <button
             type="button"
             className="pin-pill"
-            onClick={() => setPinModalTab('share')}
+            onClick={() => setPinModalTab("share")}
             title="View, customize PIN, or configure Auto-Backup"
           >
             <span>PIN:</span>
@@ -1165,7 +1270,7 @@ export default function App() {
           <button
             type="button"
             className="connect-btn"
-            onClick={() => setPinModalTab('enter')}
+            onClick={() => setPinModalTab("enter")}
           >
             <svg
               width="14"
@@ -1180,7 +1285,8 @@ export default function App() {
               <rect width="14" height="20" x="5" y="2" rx="2" />
               <path d="M12 18h.01" />
             </svg>
-            Connect Device
+            <span className="connect-label-full">Connect Device</span>
+            <span className="connect-label-short">Sync</span>
           </button>
         </div>
       </header>
@@ -1189,7 +1295,7 @@ export default function App() {
       {inAppReminderBanner && (
         <div className="reminder-toast">
           <span>🔔 {inAppReminderBanner}</span>
-          <button type="button" onClick={() => setInAppReminderBanner('')}>
+          <button type="button" onClick={() => setInAppReminderBanner("")}>
             ✕
           </button>
         </div>
@@ -1197,29 +1303,29 @@ export default function App() {
 
       {/* Main Workspace */}
       <div className="workspace">
-        {viewMode === 'canvas' ? (
+        {viewMode === "canvas" ? (
           <>
             {/* Top Floating Style Switcher */}
             <div className="style-float-bar">
-              <span style={{ padding: '0 4px' }}>Cursor Tag:</span>
+              <span style={{ padding: "0 4px" }}>Cursor Tag:</span>
               <button
                 type="button"
-                className={`style-chip ${showCursorTag ? 'active' : ''}`}
+                className={`style-chip ${showCursorTag ? "active" : ""}`}
                 onClick={() => setShowCursorTag((v) => !v)}
               >
-                {showCursorTag ? '✨ On' : 'Off'}
+                {showCursorTag ? "✨ On" : "Off"}
               </button>
-              <span style={{ padding: '0 4px' }}>| Arrows:</span>
+              <span style={{ padding: "0 4px" }}>| Arrows:</span>
               {[
-                { id: '', label: 'Per-Link' },
-                { id: 'curve', label: 'Curve' },
-                { id: 'elbow', label: 'Elbow' },
-                { id: 'sketch', label: 'Arc' },
+                { id: "", label: "Per-Link" },
+                { id: "curve", label: "Curve" },
+                { id: "elbow", label: "Elbow" },
+                { id: "sketch", label: "Arc" },
               ].map((st) => (
                 <button
                   key={st.label}
                   type="button"
-                  className={`style-chip ${arrowStyleOverride === st.id ? 'active' : ''}`}
+                  className={`style-chip ${arrowStyleOverride === st.id ? "active" : ""}`}
                   onClick={() => setArrowStyleOverride(st.id)}
                 >
                   {st.label}
@@ -1231,7 +1337,7 @@ export default function App() {
             <aside className="left-toolbar">
               <button
                 type="button"
-                className={`tool-btn ${!connectMode ? 'active' : ''}`}
+                className={`tool-btn ${!connectMode ? "active" : ""}`}
                 title="Pointer / Drag Mode (Esc)"
                 onClick={() => {
                   setConnectMode(false);
@@ -1256,7 +1362,7 @@ export default function App() {
                 type="button"
                 className="tool-btn"
                 title="Add Sticky Note (Shortcut: N)"
-                onClick={() => handleAddNote('yellow')}
+                onClick={() => handleAddNote("yellow")}
               >
                 <svg
                   width="19"
@@ -1275,7 +1381,7 @@ export default function App() {
 
               <button
                 type="button"
-                className={`tool-btn ${connectMode ? 'active' : ''}`}
+                className={`tool-btn ${connectMode ? "active" : ""}`}
                 title="Connect 2 cards with a stylish arrow (Shortcut: C)"
                 onClick={() => {
                   setConnectMode((v) => !v);
@@ -1320,14 +1426,17 @@ export default function App() {
 
               <div className="tool-divider" />
 
-              <div className="color-palette" title="Quick add colored sticky note">
+              <div
+                className="color-palette"
+                title="Quick add colored sticky note"
+              >
                 {[
-                  { key: 'yellow', hex: '#fef08a' },
-                  { key: 'mint', hex: '#bbf7d0' },
-                  { key: 'sky', hex: '#bae6fd' },
-                  { key: 'rose', hex: '#fecdd3' },
-                  { key: 'lav', hex: '#e9d5ff' },
-                  { key: 'peach', hex: '#fed7aa' },
+                  { key: "yellow", hex: "#fef08a" },
+                  { key: "mint", hex: "#bbf7d0" },
+                  { key: "sky", hex: "#bae6fd" },
+                  { key: "rose", hex: "#fecdd3" },
+                  { key: "lav", hex: "#e9d5ff" },
+                  { key: "peach", hex: "#fed7aa" },
                 ].map((sw) => (
                   <div
                     key={sw.key}
@@ -1404,15 +1513,16 @@ export default function App() {
                     <div className="empty-board-card">
                       <h3>Your StickySync Board is Ready</h3>
                       <p>
-                        Start clean by adding your own sticky notes or daily site trackers—or
-                        enter an existing PIN to load your synced data from another device.
+                        Start clean by adding your own sticky notes or daily
+                        site trackers—or enter an existing PIN to load your
+                        synced data from another device.
                       </p>
                       <div className="empty-board-actions">
                         <button
                           type="button"
                           className="primary-action"
-                          style={{ width: 'auto', padding: '9px 14px' }}
-                          onClick={() => handleAddNote('yellow')}
+                          style={{ width: "auto", padding: "9px 14px" }}
+                          onClick={() => handleAddNote("yellow")}
                         >
                           + Add Sticky Note
                         </button>
@@ -1426,7 +1536,7 @@ export default function App() {
                         <button
                           type="button"
                           className="secondary-action"
-                          onClick={() => setPinModalTab('enter')}
+                          onClick={() => setPinModalTab("enter")}
                         >
                           Connect via PIN
                         </button>
@@ -1439,15 +1549,16 @@ export default function App() {
             <div className="hint-toast">
               {connectMode ? (
                 <span>
-                  <strong>Connector Mode:</strong>{' '}
+                  <strong>Connector Mode:</strong>{" "}
                   {connectSourceId
-                    ? 'Now click the destination note or tracker card.'
-                    : 'Click the starting note or tracker card.'}
+                    ? "Now click the destination note or tracker card."
+                    : "Click the starting note or tracker card."}
                 </span>
               ) : (
                 <span>
-                  <strong>Shortcuts:</strong> <strong>N</strong> Note · <strong>T</strong> Tracker ·{' '}
-                  <strong>C</strong> Arrow · <strong>Ctrl+Z/Y</strong> Undo/Redo · Pinch/Drag to Pan
+                  <strong>Shortcuts:</strong> <strong>N</strong> Note ·{" "}
+                  <strong>T</strong> Tracker · <strong>C</strong> Arrow ·{" "}
+                  <strong>Ctrl+Z/Y</strong> Undo/Redo · Pinch/Drag to Pan
                 </span>
               )}
             </div>
@@ -1477,7 +1588,9 @@ export default function App() {
                 <button
                   type="button"
                   className="icon-mini"
-                  onClick={() => setZoom((z) => Math.max(0.45, Number((z - 0.1).toFixed(2))))}
+                  onClick={() =>
+                    setZoom((z) => Math.max(0.45, Number((z - 0.1).toFixed(2))))
+                  }
                 >
                   −
                 </button>
@@ -1485,7 +1598,9 @@ export default function App() {
                 <button
                   type="button"
                   className="icon-mini"
-                  onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.1).toFixed(2))))}
+                  onClick={() =>
+                    setZoom((z) => Math.min(1.8, Number((z + 0.1).toFixed(2))))
+                  }
                 >
                   +
                 </button>
@@ -1499,30 +1614,37 @@ export default function App() {
                 <h2 style={{ fontSize: 20, fontWeight: 750 }}>
                   Daily Trackers for {selectedDate}
                 </h2>
-                <p style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>
-                  Synced via PIN <strong>{workspace.pin}</strong> — mark Done, Not Done, or No Need
-                  from any device.
+                <p style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>
+                  Synced via PIN <strong>{workspace.pin}</strong> — mark Done,
+                  Not Done, or No Need from any device.
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
                 {progress.total > 0 && (
                   <button
                     type="button"
                     className={`bulk-global-btn ${
-                      progress.notDone === 0 ? 'is-all-done' : ''
+                      progress.notDone === 0 ? "is-all-done" : ""
                     }`}
-                    style={{ padding: '9px 14px', fontSize: 13 }}
+                    style={{ padding: "9px 14px", fontSize: 13 }}
                     onClick={handleToggleAllPlatforms}
                   >
                     {progress.notDone === 0
-                      ? '↺ Mark All Not Done'
-                      : '✓ Mark All Platforms Done'}
+                      ? "↺ Mark All Not Done"
+                      : "✓ Mark All Platforms Done"}
                   </button>
                 )}
                 <button
                   type="button"
                   className="primary-action"
-                  style={{ width: 'auto', padding: '9px 16px' }}
+                  style={{ width: "auto", padding: "9px 16px" }}
                   onClick={() => setShowAddTracker(true)}
                 >
                   + Add Site / Account
